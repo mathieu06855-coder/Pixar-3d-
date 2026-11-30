@@ -1,0 +1,3367 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Figurine 1/7">
+    <meta name="theme-color" content="#0b0c10">
+    <title>Figurine Studio 1/7 — V5.7</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- JSZip + Three.js r128 + OrbitControls + STLLoader + GLTFLoader + ThreeMFLoader + Exporters -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/3MFLoader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/STLExporter.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js"></script>
+
+    <!-- Police Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        if (window.tailwind) {
+            tailwind.config = {
+                darkMode: 'class',
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['Plus Jakarta Sans', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                        },
+                        colors: {
+                            studio: {
+                                950: '#0b0c10',
+                                900: '#14161d',
+                                800: '#1c1f2b',
+                                700: '#272b3b',
+                                gold: '#f59e0b',
+                                amber: '#eab308'
+                            }
+                        }
+                    }
+                }
+            };
+        }
+    </script>
+
+    <style>
+        :root {
+            --sat: env(safe-area-inset-top, 16px);
+            --sab: env(safe-area-inset-bottom, 16px);
+        }
+
+        /* =========================================================================
+           CSS DE SECOURS INTÉGRÉ (ANTI-CASCADE SI CDN TAILWIND BLOQUÉ / HORS LIGNE)
+           ========================================================================= */
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: #0b0c10;
+            color: #f4f4f5;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: none;
+            overflow-x: hidden;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-top: var(--sat);
+            padding-bottom: calc(var(--sab) + 92px);
+        }
+
+        button, a {
+            background: transparent;
+            color: inherit;
+            font: inherit;
+            border: none;
+            text-decoration: none;
+            cursor: pointer;
+            margin: 0;
+        }
+
+        input[type="text"], input[type="password"] {
+            font: inherit;
+            color: #ffffff;
+        }
+
+        svg, [data-lucide] {
+            width: 1.15rem;
+            height: 1.15rem;
+            display: inline-block;
+            vertical-align: middle;
+            flex-shrink: 0;
+        }
+
+        .w-3 { width: 0.75rem; } .h-3 { height: 0.75rem; }
+        .w-3\.5 { width: 0.875rem; } .h-3\.5 { height: 0.875rem; }
+        .w-4 { width: 1rem; } .h-4 { height: 1rem; }
+        .w-5 { width: 1.25rem; } .h-5 { height: 1.25rem; }
+        .w-6 { width: 1.5rem; } .h-6 { height: 1.5rem; }
+        .w-8 { width: 2rem; } .h-8 { height: 2rem; }
+        .w-9 { width: 2.25rem; } .h-9 { height: 2.25rem; }
+        .w-16 { width: 4rem; } .h-16 { height: 4rem; }
+        .h-80 { height: 20rem; }
+        .w-full { width: 100%; }
+        .h-full { height: 100%; }
+        .min-h-screen { min-height: 100vh; }
+        .min-w-0 { min-width: 0; }
+        .max-w-lg { max-width: 32rem; }
+        .max-w-md { max-width: 28rem; }
+        .max-w-sm { max-width: 24rem; }
+        .max-w-xs { max-width: 20rem; }
+        .mx-auto { margin-left: auto; margin-right: auto; }
+
+        .hidden { display: none !important; }
+        .block { display: block; }
+        .flex { display: flex; }
+        .inline-flex { display: inline-flex; }
+        .grid { display: grid; }
+        .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+        .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+        @media (min-width: 640px) {
+            .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+            .sm\:grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+            .sm\:text-base { font-size: 1rem; }
+        }
+
+        .flex-col { flex-direction: column; }
+        .flex-1 { flex: 1 1 0%; }
+        .flex-wrap { flex-wrap: wrap; }
+        .items-center { align-items: center; }
+        .items-start { align-items: flex-start; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .justify-end { justify-content: flex-end; }
+        .shrink-0 { flex-shrink: 0; }
+
+        .gap-1 { gap: 0.25rem; }
+        .gap-1\.5 { gap: 0.375rem; }
+        .gap-2 { gap: 0.5rem; }
+        .gap-2\.5 { gap: 0.625rem; }
+        .gap-3 { gap: 0.75rem; }
+
+        .space-y-1 > * + * { margin-top: 0.25rem; }
+        .space-y-2 > * + * { margin-top: 0.5rem; }
+        .space-y-2\.5 > * + * { margin-top: 0.625rem; }
+        .space-y-3 > * + * { margin-top: 0.75rem; }
+        .space-y-3\.5 > * + * { margin-top: 0.875rem; }
+        .space-y-4 > * + * { margin-top: 1rem; }
+        .space-y-5 > * + * { margin-top: 1.25rem; }
+
+        .p-1 { padding: 0.25rem; }
+        .p-1\.5 { padding: 0.375rem; }
+        .p-2 { padding: 0.5rem; }
+        .p-2\.5 { padding: 0.625rem; }
+        .p-3 { padding: 0.75rem; }
+        .p-3\.5 { padding: 0.875rem; }
+        .p-4 { padding: 1rem; }
+        .p-5 { padding: 1.25rem; }
+        .p-6 { padding: 1.5rem; }
+        .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+        .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+        .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+        .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+        .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+        .px-4 { padding-left: 1rem; padding-right: 1rem; }
+        .px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+        .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+        .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+        .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+        .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+        .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+        .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+        .py-3\.5 { padding-top: 0.875rem; padding-bottom: 0.875rem; }
+        .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+        .py-12 { padding-top: 3rem; padding-bottom: 3rem; }
+        .pt-1 { padding-top: 0.25rem; }
+        .pt-2 { padding-top: 0.5rem; }
+        .pt-4 { padding-top: 1rem; }
+        .pb-6 { padding-bottom: 1.5rem; }
+        .m-4 { margin: 1rem; }
+        .mb-0 { margin-bottom: 0; }
+        .mt-0\.5 { margin-top: 0.125rem; }
+        .mt-1 { margin-top: 0.25rem; }
+        .my-3 { margin-top: 0.75rem; margin-bottom: 0.75rem; }
+
+        .relative { position: relative; }
+        .absolute { position: absolute; }
+        .sticky { position: sticky; }
+        .fixed { position: fixed; }
+        .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+        .inset-2 { top: 0.5rem; right: 0.5rem; bottom: 0.5rem; left: 0.5rem; }
+        .inset-x-0 { left: 0; right: 0; }
+        .top-0 { top: 0; }
+        .top-2 { top: 0.5rem; }
+        .top-2\.5 { top: 0.625rem; }
+        .top-3 { top: 0.75rem; }
+        .top-16 { top: 4rem; }
+        .left-0 { left: 0; }
+        .left-2\.5 { left: 0.625rem; }
+        .left-3 { left: 0.75rem; }
+        .left-4 { left: 1rem; }
+        .right-0 { right: 0; }
+        .right-2 { right: 0.5rem; }
+        .right-2\.5 { right: 0.625rem; }
+        .right-3 { right: 0.75rem; }
+        .right-4 { right: 1rem; }
+        .bottom-0 { bottom: 0; }
+        .bottom-2\.5 { bottom: 0.625rem; }
+        .z-10 { z-index: 10; }
+        .z-40 { z-index: 40; }
+        .z-50 { z-index: 50; }
+
+        .overflow-hidden { overflow: hidden; }
+        .pointer-events-none { pointer-events: none; }
+        .select-none { user-select: none; -webkit-user-select: none; }
+        .object-contain { object-fit: contain; }
+        .object-cover { object-fit: cover; }
+        .aspect-\[3\/4\] { aspect-ratio: 3 / 4; }
+        .max-h-\[340px\] { max-height: 340px; }
+        .max-h-\[380px\] { max-height: 380px; }
+
+        .rounded-md { border-radius: 0.375rem; }
+        .rounded-lg { border-radius: 0.5rem; }
+        .rounded-xl { border-radius: 0.75rem; }
+        .rounded-2xl { border-radius: 1rem; }
+        .rounded-3xl { border-radius: 1.5rem; }
+        .rounded-full { border-radius: 9999px; }
+
+        .border { border: 1px solid rgba(255, 255, 255, 0.14); }
+        .border-2 { border: 2px solid rgba(251, 191, 36, 0.65); }
+        .border-t { border-top: 1px solid rgba(245, 158, 11, 0.22); }
+        .border-b { border-bottom: 1px solid rgba(245, 158, 11, 0.22); }
+        .border-amber-400 { border-color: #fbbf24; }
+        .border-amber-400\/30 { border-color: rgba(251, 191, 36, 0.3); }
+        .border-amber-400\/35 { border-color: rgba(251, 191, 36, 0.35); }
+        .border-amber-400\/40 { border-color: rgba(251, 191, 36, 0.4); }
+        .border-amber-400\/45 { border-color: rgba(251, 191, 36, 0.45); }
+        .border-amber-400\/80 { border-color: rgba(251, 191, 36, 0.8); }
+        .border-amber-500\/10 { border-color: rgba(245, 158, 11, 0.12); }
+        .border-amber-500\/15 { border-color: rgba(245, 158, 11, 0.16); }
+        .border-amber-500\/20 { border-color: rgba(245, 158, 11, 0.22); }
+        .border-amber-500\/25 { border-color: rgba(245, 158, 11, 0.28); }
+        .border-amber-500\/35 { border-color: rgba(245, 158, 11, 0.35); }
+        .border-white\/10 { border-color: rgba(255, 255, 255, 0.12); }
+        .border-white\/15 { border-color: rgba(255, 255, 255, 0.16); }
+        .border-emerald-500\/40 { border-color: rgba(16, 185, 129, 0.45); }
+        .border-red-500\/25 { border-color: rgba(239, 68, 68, 0.3); }
+        .border-red-500\/50 { border-color: rgba(239, 68, 68, 0.55); }
+
+        .bg-studio-950 { background-color: #0b0c10; }
+        .bg-studio-900 { background-color: #14161d; }
+        .bg-studio-800 { background-color: #1c1f2b; }
+        .bg-studio-800\/70 { background-color: rgba(28, 31, 43, 0.72); }
+        .bg-studio-800\/75 { background-color: rgba(28, 31, 43, 0.78); }
+        .bg-black { background-color: #000000; }
+        .bg-black\/45 { background-color: rgba(0, 0, 0, 0.45); }
+        .bg-black\/50 { background-color: rgba(0, 0, 0, 0.50); }
+        .bg-black\/55 { background-color: rgba(0, 0, 0, 0.55); }
+        .bg-black\/65 { background-color: rgba(0, 0, 0, 0.65); }
+        .bg-black\/70 { background-color: rgba(0, 0, 0, 0.70); }
+        .bg-black\/75 { background-color: rgba(0, 0, 0, 0.75); }
+        .bg-black\/80 { background-color: rgba(0, 0, 0, 0.80); }
+        .bg-black\/85 { background-color: rgba(0, 0, 0, 0.88); }
+        .bg-black\/95 { background-color: rgba(0, 0, 0, 0.96); }
+        .bg-zinc-950 { background-color: #09090b; }
+        .bg-zinc-950\/75 { background-color: rgba(9, 9, 11, 0.78); }
+        .bg-zinc-950\/80 { background-color: rgba(9, 9, 11, 0.85); }
+        .bg-zinc-800 { background-color: #27272a; }
+        .bg-zinc-200 { background-color: #e4e4e7; }
+        .bg-amber-500\/10 { background-color: rgba(245, 158, 11, 0.12); }
+        .bg-amber-500\/15 { background-color: rgba(245, 158, 11, 0.16); }
+        .bg-emerald-500 { background-color: #10b981; }
+        .bg-emerald-950\/80 { background-color: rgba(2, 44, 34, 0.85); }
+        .bg-emerald-950\/85 { background-color: rgba(2, 44, 34, 0.9); }
+        .bg-red-500\/10 { background-color: rgba(239, 68, 68, 0.12); }
+        .bg-red-950\/95 { background-color: rgba(69, 10, 10, 0.96); }
+
+        .text-left { text-align: left; }
+        .text-center { text-align: center; }
+        .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .break-words { overflow-wrap: break-word; }
+        .uppercase { text-transform: uppercase; }
+        .tracking-tight { letter-spacing: -0.02em; }
+        .tracking-wider { letter-spacing: 0.05em; }
+        .leading-tight { line-height: 1.25; }
+        .leading-snug { line-height: 1.375; }
+        .leading-relaxed { line-height: 1.6; }
+
+        .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+        .font-medium { font-weight: 500; }
+        .font-semibold { font-weight: 600; }
+        .font-bold { font-weight: 700; }
+        .font-extrabold { font-weight: 800; }
+
+        .text-\[9px\] { font-size: 9px; }
+        .text-\[10px\] { font-size: 10px; }
+        .text-\[11px\] { font-size: 11px; }
+        .text-xs { font-size: 0.75rem; }
+        .text-sm { font-size: 0.875rem; }
+        .text-base { font-size: 1rem; }
+
+        .text-white { color: #ffffff; }
+        .text-zinc-200 { color: #e4e4e7; }
+        .text-zinc-300 { color: #d4d4d8; }
+        .text-zinc-400 { color: #a1a1aa; }
+        .text-zinc-500 { color: #71717a; }
+        .text-zinc-600 { color: #52525b; }
+        .text-zinc-900 { color: #18181b; }
+        .text-zinc-950 { color: #09090b; }
+        .text-amber-200 { color: #fde68a; }
+        .text-amber-300 { color: #fcd34d; }
+        .text-amber-400 { color: #fbbf24; }
+        .text-emerald-100 { color: #d1fae5; }
+        .text-emerald-300 { color: #6ee7b7; }
+        .text-red-100 { color: #fee2e2; }
+        .text-red-200 { color: #fecaca; }
+        .text-red-300 { color: #fca5a5; }
+        .text-red-400 { color: #f87171; }
+
+        .shadow-md { box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35); }
+        .shadow-lg { box-shadow: 0 10px 20px rgba(0, 0, 0, 0.45); }
+        .shadow-xl { box-shadow: 0 16px 28px rgba(0, 0, 0, 0.5); }
+        .shadow-2xl { box-shadow: 0 22px 44px rgba(0, 0, 0, 0.65); }
+
+        button:disabled {
+            opacity: 0.52;
+            cursor: not-allowed;
+        }
+
+        .ios-glass {
+            background: rgba(11, 12, 16, 0.94);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+
+        .gold-gradient {
+            background: linear-gradient(135deg, #fcd34d 0%, #eab308 55%, #f59e0b 100%);
+            color: #09090b;
+        }
+
+        /* Superposition tactile directe de l'input fichier pour iOS Safari & Google Sites */
+        .native-file-overlay {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+            font-size: 16px;
+            z-index: 20;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.45; transform: scale(0.97); }
+            50% { opacity: 1; transform: scale(1.03); }
+        }
+        .animate-studio {
+            animation: pulseGlow 2.2s infinite ease-in-out;
+        }
+
+        @keyframes spin360 {
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin {
+            animation: spin360 0.9s linear infinite;
+        }
+
+        #pbr-canvas-container canvas {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+            touch-action: none;
+        }
+
+        input[type=range] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #eab308;
+            cursor: pointer;
+            margin-top: -7px;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.55);
+            border: 2px solid #ffffff;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #262936;
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-500/30 selection:text-amber-200">
+
+    <!-- En-tête Studio iOS Noir & Or -->
+    <header class="sticky top-0 z-40 ios-glass border-b border-amber-500/20 px-4 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl gold-gradient flex items-center justify-center shadow-lg shadow-amber-500/25 shrink-0 text-zinc-950 font-extrabold">
+                <i data-lucide="crown" class="w-5 h-5 text-zinc-950 stroke-[2.2]"></i>
+            </div>
+            <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                    <h1 class="text-sm sm:text-base font-bold tracking-tight text-white leading-tight truncate">Figurine Studio <span class="text-[#eab308]">1/7</span></h1>
+                    <span class="px-1.5 py-0.5 rounded-md bg-amber-500/15 border border-amber-400/40 text-[9px] font-bold text-amber-300 uppercase shrink-0">V5.7</span>
+                </div>
+                <p class="text-[11px] text-zinc-400 font-medium truncate">Pixar 3D IA • Socles Sculptés • .STL &amp; .3MF</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="openApiSettingsModal()" class="p-2 rounded-xl bg-studio-900 hover:bg-studio-800 active:scale-95 transition border border-amber-400/35 text-amber-300" aria-label="Réglages API" title="Réglages Clé API">
+                <i data-lucide="settings" class="w-4 h-4"></i>
+            </button>
+
+            <button type="button" onclick="loadDemoPortrait()" class="px-3 py-1.5 rounded-full bg-amber-500/10 hover:bg-amber-500/20 active:scale-95 transition text-xs font-semibold text-amber-300 border border-amber-400/35 flex items-center gap-1.5">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400"></i>
+                <span>Photo démo test</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Modale Réglages Clé API Gemini -->
+    <div id="api-settings-modal" style="display: none;" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="w-full max-w-md rounded-3xl bg-studio-900 border border-amber-400/40 p-5 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-xl gold-gradient flex items-center justify-center text-zinc-950">
+                        <i data-lucide="key-round" class="w-4 h-4"></i>
+                    </div>
+                    <h2 class="text-sm font-bold text-white">Réglages API Gemini</h2>
+                </div>
+                <button type="button" onclick="closeApiSettingsModal()" class="p-1.5 rounded-full bg-studio-800 border border-white/15 text-zinc-300 hover:text-white" aria-label="Fermer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="space-y-2">
+                <label for="input-gemini-key" class="block text-xs font-semibold text-zinc-200">
+                    Clé API Gemini personnalisée (optionnelle)
+                </label>
+                <input
+                    id="input-gemini-key"
+                    type="password"
+                    placeholder="AIzaSy... (laisser vide = clé intégrée)"
+                    oninput="saveGeminiKeyToStorage(this.value)"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-black/70 border border-amber-400/30 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400"
+                >
+                <p class="text-[11px] text-zinc-400 leading-relaxed">
+                    Si ce champ est laissé vide, l'application utilise la clé fournie par l'environnement ou votre clé enregistrée localement sur cet iPhone.
+                </p>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-1">
+                <button type="button" onclick="clearCustomGeminiKey()" class="px-3.5 py-2 rounded-xl bg-studio-800 border border-white/15 text-xs font-semibold text-zinc-300 hover:text-white">
+                    Effacer la clé
+                </button>
+                <button type="button" onclick="closeApiSettingsModal()" class="px-4 py-2 rounded-xl gold-gradient text-zinc-950 font-extrabold text-xs">
+                    Enregistrer &amp; Fermer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Plein Écran HD -->
+    <div id="fullscreen-hd-modal" style="display: none;" class="hidden fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex flex-col justify-between p-4 pt-[calc(env(safe-area-inset-top,16px)+12px)] pb-[calc(env(safe-area-inset-bottom,16px)+16px)]">
+        <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-full gold-gradient text-zinc-950 text-[11px] font-extrabold">PNG HD</span>
+                <span class="text-xs font-semibold text-zinc-200">Appui long sur l'image → Enregistrer dans Photos</span>
+            </div>
+            <button type="button" onclick="closeFullscreenHdModal()" class="p-2 rounded-full bg-studio-800 border border-white/15 text-white hover:bg-studio-700 active:scale-95 transition" aria-label="Fermer">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <div class="flex-1 my-3 flex items-center justify-center overflow-hidden rounded-2xl bg-zinc-950 border border-amber-400/30 p-2">
+            <img id="fullscreen-hd-img" src="" alt="Visuel HD plein écran" class="max-w-full max-h-full object-contain rounded-xl select-auto">
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="shareOrSaveToIosPhotosAndIcloud()" class="py-3 px-3 rounded-2xl gold-gradient text-zinc-950 font-extrabold text-xs flex items-center justify-center gap-1.5">
+                <i data-lucide="share" class="w-4 h-4"></i>
+                <span>Partager iOS</span>
+            </button>
+            <button type="button" onclick="closeFullscreenHdModal()" class="py-3 px-3 rounded-2xl bg-studio-800 border border-white/15 text-white font-bold text-xs">
+                Fermer
+            </button>
+        </div>
+    </div>
+
+    <!-- Notifications Toast -->
+    <div id="toast-container" class="fixed top-16 left-4 right-4 z-50 pointer-events-none flex flex-col items-center gap-2"></div>
+
+    <!-- Contenu Principal -->
+    <main class="flex-1 w-full max-w-lg mx-auto px-4 pt-4 pb-6 space-y-5">
+
+        <!-- ========================================================= -->
+        <!-- ONGLET 1 : STUDIO 1/7 (IMPORT, CADRAGE, 4 MODES, EXPORT) -->
+        <!-- ========================================================= -->
+        <section id="view-studio" class="space-y-5">
+
+            <!-- SECTION 1 : IMPORTATION PHOTO iOS NATIVE -->
+            <div id="upload-card" class="relative rounded-3xl bg-studio-900 border border-amber-500/20 overflow-hidden shadow-2xl transition-all">
+
+                <div id="import-error-banner" class="hidden m-4 mb-0 p-3.5 rounded-2xl bg-red-950/95 border border-red-500/50 text-red-100 text-xs space-y-1">
+                    <div class="font-bold text-red-300 flex items-center gap-1.5">
+                        <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0"></i>
+                        <span>Diagnostic d'importation</span>
+                    </div>
+                    <p id="import-error-details" class="text-[11px] text-red-200 leading-relaxed break-words"></p>
+                </div>
+
+                <!-- État 1 : Aucune photo chargée -->
+                <div id="empty-upload-state" class="p-5 flex flex-col items-center text-center space-y-4">
+                    <div class="w-16 h-16 rounded-2xl bg-studio-800 border border-amber-500/25 flex items-center justify-center text-amber-400 shadow-inner">
+                        <i data-lucide="image-plus" class="w-8 h-8"></i>
+                    </div>
+
+                    <div class="space-y-1">
+                        <h2 class="text-base font-bold text-white">1. Sujet à transformer en Figurine 3D</h2>
+                        <p class="text-xs text-zinc-400 max-w-xs mx-auto leading-relaxed">
+                            Importez une photo depuis votre iPhone ou prenez un cliché direct pour préparer votre source Meshy / Tripo3D.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 w-full pt-1">
+                        <div class="relative rounded-2xl gold-gradient hover:brightness-105 active:scale-[0.98] transition p-3.5 flex flex-col items-center justify-center gap-1.5 text-zinc-950 font-bold text-xs shadow-lg shadow-amber-500/20 select-none overflow-hidden">
+                            <i data-lucide="folder-open" class="w-5 h-5 pointer-events-none"></i>
+                            <span class="pointer-events-none">Choisir une photo</span>
+                            <input type="file" id="inputGallery" accept="image/*,.heic,.heif,image/heic,image/heif" class="native-file-overlay" aria-label="Choisir une photo">
+                        </div>
+
+                        <div class="relative rounded-2xl bg-studio-800 hover:bg-studio-700 active:scale-[0.98] transition p-3.5 flex flex-col items-center justify-center gap-1.5 text-white font-semibold text-xs border border-amber-500/25 select-none overflow-hidden">
+                            <i data-lucide="camera" class="w-5 h-5 text-amber-400 pointer-events-none"></i>
+                            <span class="pointer-events-none">Appareil photo</span>
+                            <input type="file" id="inputCamera" accept="image/*,.heic,.heif,image/heic,image/heif" capture="environment" class="native-file-overlay" aria-label="Appareil photo">
+                        </div>
+                    </div>
+
+                    <div id="import-status-log" class="w-full px-3 py-2 rounded-xl bg-black/45 border border-amber-500/10 text-[11px] text-zinc-400">
+                        Compatible Photothèque iOS, HEIC, JPEG et PNG.
+                    </div>
+                </div>
+
+                <!-- État 2 : Miniature importée -->
+                <div id="preview-upload-state" class="hidden border-2 border-amber-400/80 rounded-3xl overflow-hidden bg-zinc-950">
+                    <div class="relative w-full aspect-[3/4] max-h-[340px] flex items-center justify-center bg-black">
+                        <img id="source-preview-img" src="" alt="Sujet à sculpter" class="w-full h-full object-contain">
+                    </div>
+                    <div class="px-3.5 py-2.5 bg-studio-900 border-t border-amber-500/20 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div id="source-ready-pill" class="text-xs font-bold text-amber-300 truncate">Photo prête</div>
+                            <div class="flex items-center gap-2 text-[11px] text-zinc-400">
+                                <span id="source-filename-badge" class="truncate">sujet.jpg</span>
+                                <span class="text-zinc-600">•</span>
+                                <span id="source-dims-badge" class="font-mono text-amber-300/90 shrink-0">-- × -- px</span>
+                            </div>
+                        </div>
+
+                        <div class="relative shrink-0 rounded-xl bg-studio-800 hover:bg-studio-700 active:scale-95 border border-amber-400/35 px-3 py-2 text-xs font-semibold text-white flex items-center gap-1.5 select-none overflow-hidden">
+                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-amber-400 pointer-events-none"></i>
+                            <span class="pointer-events-none">Changer</span>
+                            <input type="file" id="inputGalleryChange" accept="image/*,.heic,.heif,image/heic,image/heif" class="native-file-overlay" aria-label="Changer de photo">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 2 : CADRAGE 3D (PIED À TÊTE VS BUSTE SUR SOCLE) + 4 MODES IA -->
+            <div class="rounded-3xl bg-studio-900 border border-amber-500/20 p-4 space-y-3.5">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">2. Cadrage &amp; Style (Meshy 3D / Tripo3D)</span>
+                    <button type="button" onclick="openApiSettingsModal()" class="px-2.5 py-1 rounded-lg bg-studio-800 hover:bg-studio-700 border border-amber-400/30 text-[10px] font-bold text-amber-300 flex items-center gap-1 transition">
+                        <i data-lucide="key-round" class="w-3 h-3"></i>
+                        <span>Clé API</span>
+                    </button>
+                </div>
+
+                <!-- Sélecteur explicite : Pied à tête vs Buste sur socle -->
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" id="framing-full_body" onclick="selectFramingMode('full_body')" class="p-2.5 rounded-2xl gold-gradient text-zinc-950 font-extrabold text-xs text-center transition shadow-md">
+                        Pied à tête
+                    </button>
+                    <button type="button" id="framing-bust_plinth" onclick="selectFramingMode('bust_plinth')" class="p-2.5 rounded-2xl bg-studio-800 border border-white/10 text-zinc-300 hover:text-white font-semibold text-xs text-center transition">
+                        Buste sur socle
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 gap-2.5">
+                    <!-- MODE 1 (DÉFAUT) : Fond Blanc Pur Meshy / Tripo3D -->
+                    <button type="button" id="gen-mode-pixar_stl" onclick="selectGenerationMode('pixar_stl')" class="text-left p-3.5 rounded-2xl bg-amber-500/15 border-2 border-amber-400 transition flex items-start gap-3 shadow-lg shadow-amber-500/10">
+                        <div class="w-9 h-9 rounded-xl gold-gradient text-zinc-950 flex items-center justify-center shrink-0 mt-0.5 font-extrabold text-[11px]">
+                            PIX
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between gap-1 flex-wrap">
+                                <span class="text-xs font-bold text-white">Pixar 3D — Fond Blanc Pur (Meshy / Tripo3D)</span>
+                                <span class="px-2 py-0.5 rounded-full gold-gradient text-[9px] font-extrabold text-zinc-950 shrink-0">Défaut • 3D</span>
+                            </div>
+                            <p id="desc-pixar_stl" class="text-[11px] text-zinc-300 leading-snug mt-1">Silhouette complète du pied à la tête avec bras légèrement dégagés sur socle plein et fond blanc pur (#FFFFFF).</p>
+                        </div>
+                    </button>
+
+                    <!-- MODE 2 : Groupe Pixar 3D & Cadre Photo (Socle Bois) -->
+                    <button type="button" id="gen-mode-pixar_frame" onclick="selectGenerationMode('pixar_frame')" class="text-left p-3 rounded-2xl bg-studio-800/70 border border-white/10 hover:border-amber-500/35 transition flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-400/35 text-amber-300 flex items-center justify-center shrink-0 mt-0.5">
+                            <i data-lucide="users" class="w-4 h-4"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="text-xs font-bold text-white">Groupe Pixar 3D &amp; Cadre Photo (Socle Bois)</span>
+                                <span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-[9px] font-bold text-amber-300 shrink-0">Diorama</span>
+                            </div>
+                            <p class="text-[11px] text-zinc-400 leading-snug mt-0.5">Groupe Pixar 3D sur socle bois foncé avec plaque gravée, table beige et cadre photo en bois clair à gauche.</p>
+                        </div>
+                    </button>
+
+                    <!-- MODE 3 : Turnaround 3D Couleur & Socle (4 Vues) -->
+                    <button type="button" id="gen-mode-turnaround" onclick="selectGenerationMode('turnaround')" class="text-left p-3 rounded-2xl bg-studio-800/70 border border-white/10 hover:border-amber-500/35 transition flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-400/35 text-amber-300 flex items-center justify-center shrink-0 mt-0.5 font-extrabold text-[11px]">
+                            4V
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="text-xs font-bold text-white">Turnaround 3D Couleur &amp; Socle (4 Vues)</span>
+                                <span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-[9px] font-bold text-amber-300 shrink-0">360°</span>
+                            </div>
+                            <p class="text-[11px] text-zinc-400 leading-snug mt-0.5">Planche orthographique Face, Profil Gauche, Profil Droit &amp; Dos sur socle rond épais (#FFFFFF).</p>
+                        </div>
+                    </button>
+
+                    <!-- MODE 4 : Figurine Studio 1/7 (Bureau & Macro) -->
+                    <button type="button" id="gen-mode-figurine" onclick="selectGenerationMode('figurine')" class="text-left p-3 rounded-2xl bg-studio-800/70 border border-white/10 hover:border-amber-500/35 transition flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-400/35 text-amber-300 flex items-center justify-center shrink-0 mt-0.5 font-extrabold text-xs">
+                            1/7
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="text-xs font-bold text-white">Figurine Studio 1/7 (Bureau &amp; Macro)</span>
+                                <span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-[9px] font-bold text-amber-300 shrink-0">Réaliste</span>
+                            </div>
+                            <p class="text-[11px] text-zinc-400 leading-snug mt-0.5">Figurine de collection hyper-réaliste en résine et PVC peints à la main sur socle acrylique noir.</p>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Repère rapide Meshy 3D & Tripo3D -->
+                <div class="px-3 py-2 rounded-xl bg-black/50 border border-amber-500/15 text-[11px] text-zinc-300 leading-snug">
+                    <strong class="text-amber-300">Conseil Meshy / Tripo3D :</strong> Utilise le fond blanc pur <span class="font-mono text-zinc-200">#FFFFFF</span> sans cadre latéral ; importe ensuite ton maillage dans <strong>Visionneuse PBR &amp; .STL</strong> pour ajouter un socle architectural sculpté avant impression sur K2 SE / K1 Max.
+                </div>
+            </div>
+
+            <!-- Bouton principal de génération -->
+            <button type="button" id="btn-generate" onclick="runGenerationWorkflow()" disabled class="w-full py-4 px-6 rounded-2xl gold-gradient disabled:bg-zinc-800 disabled:text-zinc-500 text-zinc-950 font-extrabold text-sm shadow-xl shadow-amber-500/20 active:scale-[0.98] transition flex items-center justify-center gap-2.5">
+                <i data-lucide="wand-2" class="w-5 h-5"></i>
+                <span id="btn-generate-text">Générer Pixar 3D (Pied à tête) — Fond Blanc Pur</span>
+            </button>
+
+            <!-- Bannière d'erreur explicite si l'appel Gemini échoue -->
+            <div id="generation-error-banner" class="hidden rounded-3xl bg-red-950/95 border border-red-500/50 p-4 space-y-3 shadow-xl">
+                <div class="flex items-start gap-2.5">
+                    <i data-lucide="alert-circle" class="w-5 h-5 text-red-400 shrink-0 mt-0.5"></i>
+                    <div class="space-y-1 flex-1 min-w-0">
+                        <h3 class="text-xs font-bold text-red-200">Échec de la génération Pixar 3D IA</h3>
+                        <p id="generation-error-details" class="text-[11px] text-red-200/90 leading-relaxed break-words"></p>
+                    </div>
+                </div>
+                <div class="flex items-center justify-end gap-2">
+                    <button type="button" onclick="openApiSettingsModal()" class="px-3.5 py-2 rounded-xl gold-gradient text-zinc-950 font-extrabold text-xs flex items-center gap-1.5 shadow-md">
+                        <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+                        <span>Ouvrir les réglages API</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Indicateur de chargement -->
+            <div id="loading-panel" class="hidden rounded-3xl bg-studio-900 border border-amber-400/40 p-6 text-center space-y-4 shadow-2xl">
+                <div class="relative w-16 h-16 mx-auto">
+                    <div class="absolute inset-0 rounded-full border-2 border-amber-500/20"></div>
+                    <div class="absolute inset-0 rounded-full border-2 border-amber-400 border-t-transparent animate-spin"></div>
+                    <div class="absolute inset-2 rounded-full bg-amber-500/10 flex items-center justify-center animate-studio">
+                        <i data-lucide="sparkles" class="w-6 h-6 text-amber-400"></i>
+                    </div>
+                </div>
+                <div class="space-y-1">
+                    <h3 class="text-sm font-bold text-white" id="loading-title">Transformation Pixar 3D en cours...</h3>
+                    <p class="text-xs text-zinc-400" id="loading-subtitle">Sculpture sur socle plein et fond blanc pur (#FFFFFF)</p>
+                </div>
+            </div>
+
+            <!-- SECTION 3 : RÉSULTAT HD + ENREGISTREMENT NATIF iOS + MESHY / TRIPO3D -->
+            <div id="result-inspection-card" class="hidden rounded-3xl bg-studio-900 border border-amber-400/40 p-4 space-y-4 shadow-2xl">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                        <h2 class="text-sm font-bold text-white">Rendu Pixar 3D HD Prêt</h2>
+                    </div>
+                </div>
+
+                <!-- Bascule Aperçu HD / Comparateur Avant-Après -->
+                <div class="flex p-1 rounded-2xl bg-black/55 border border-white/10">
+                    <button type="button" id="mode-single" onclick="setViewerMode('single')" class="flex-1 py-1.5 rounded-xl text-xs font-bold gold-gradient text-zinc-950 transition">
+                        Aperçu HD
+                    </button>
+                    <button type="button" id="mode-compare" onclick="setViewerMode('compare')" class="flex-1 py-1.5 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white transition">
+                        Avant / Après (Glisser)
+                    </button>
+                </div>
+
+                <!-- Zone d'affichage image / comparateur -->
+                <div class="relative rounded-2xl bg-black border border-white/10 overflow-hidden select-none">
+                    <div id="container-single" class="relative w-full aspect-[3/4] max-h-[380px] flex items-center justify-center bg-zinc-950">
+                        <img id="result-img" src="" alt="Rendu Pixar HD" class="w-full h-full object-contain">
+                    </div>
+
+                    <div id="container-compare" class="hidden relative w-full aspect-[3/4] max-h-[380px] overflow-hidden bg-zinc-950 touch-none">
+                        <img id="compare-after-img" src="" alt="Après" class="absolute inset-0 w-full h-full object-contain pointer-events-none">
+                        <div id="compare-before-wrapper" class="absolute inset-0 overflow-hidden pointer-events-none" style="width: 50%;">
+                            <img id="compare-before-img" src="" alt="Avant" class="absolute inset-0 w-full h-full object-contain max-w-none">
+                        </div>
+                        <div id="compare-slider" class="absolute top-0 bottom-0 w-0.5 bg-amber-400 shadow-[0_0_12px_rgba(251,191,36,0.9)] cursor-ew-resize" style="left: 50%;">
+                            <div class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-9 h-9 rounded-full gold-gradient text-zinc-950 shadow-xl border-2 border-white flex items-center justify-center">
+                                <i data-lucide="move-horizontal" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/75 text-[10px] font-semibold text-white border border-white/10">Original</span>
+                        <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full gold-gradient text-[10px] font-bold text-zinc-950">Pixar 3D</span>
+                    </div>
+                </div>
+
+                <div id="result-badge" class="px-3 py-1.5 rounded-xl bg-black/55 border border-amber-400/25 text-[11px] font-medium text-amber-300">
+                    Pixar 3D • Pied à tête • Fond Blanc Pur (#FFFFFF)
+                </div>
+
+                <!-- BLOC ENREGISTREMENT NATIF iOS (PHOTOS / iCLOUD DRIVE) -->
+                <div class="p-3.5 rounded-2xl bg-black/65 border border-amber-400/35 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Enregistrer le Visuel HD (iPhone)</span>
+                        <span class="text-[10px] text-zinc-400 font-mono">PNG Haute Définition</span>
+                    </div>
+
+                    <button type="button" onclick="shareOrSaveToIosPhotosAndIcloud()" class="w-full py-3.5 px-4 rounded-2xl gold-gradient hover:brightness-105 active:scale-[0.98] transition text-zinc-950 font-extrabold text-xs shadow-xl shadow-amber-500/20 flex items-center justify-center gap-2">
+                        <i data-lucide="share" class="w-4 h-4 shrink-0"></i>
+                        <span>Enregistrer / Partager (Photos ou iCloud Drive)</span>
+                    </button>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="directDownloadPngFallback()" class="py-2.5 px-3 rounded-xl bg-studio-800 hover:bg-studio-700 active:scale-[0.98] transition text-white font-semibold text-[11px] border border-white/15 flex items-center justify-center gap-1.5">
+                            <i data-lucide="download" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
+                            <span>Téléchargement direct</span>
+                        </button>
+
+                        <button type="button" onclick="openFullscreenHdModal()" class="py-2.5 px-3 rounded-xl bg-studio-800 hover:bg-studio-700 active:scale-[0.98] transition text-amber-200 font-semibold text-[11px] border border-amber-400/30 flex items-center justify-center gap-1.5">
+                            <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
+                            <span>Voir HD (Appui long)</span>
+                        </button>
+                    </div>
+
+                    <div id="save-destination-banner" class="hidden p-3 rounded-xl bg-emerald-950/85 border border-emerald-500/40 text-emerald-100 text-[11px] leading-relaxed space-y-1">
+                        <div id="save-destination-title" class="font-bold text-emerald-300 flex items-center gap-1.5">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i>
+                            <span>Destination d'enregistrement</span>
+                        </div>
+                        <p id="save-destination-text" class="text-emerald-100/90"></p>
+                    </div>
+                </div>
+
+                <!-- Carte d'aide : Meshy 3D / Tripo3D / MakerWorld + Collection -->
+                <div class="p-3.5 rounded-2xl bg-studio-800/75 border border-amber-500/20 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5 text-xs font-bold text-amber-300">
+                            <i data-lucide="box" class="w-4 h-4 shrink-0"></i>
+                            <span>Envoyer vers Meshy 3D / Tripo3D</span>
+                        </div>
+                        <button type="button" onclick="saveCurrentResultToCollection()" class="px-2.5 py-1.5 rounded-xl bg-studio-900 hover:bg-black border border-amber-400/35 text-[11px] font-bold text-amber-300 flex items-center gap-1 active:scale-95 transition">
+                            <i data-lucide="bookmark-plus" class="w-3.5 h-3.5"></i>
+                            <span>Sauvegarder</span>
+                        </button>
+                    </div>
+
+                    <p class="text-[11px] text-zinc-300 leading-relaxed">
+                        1. Enregistre le PNG dans <strong>Photos</strong> ou <strong>iCloud Drive</strong>.<br>
+                        2. Importe-le dans <strong>Meshy 3D</strong> ou <strong>Tripo3D</strong> pour générer le maillage.<br>
+                        3. Ouvre ensuite le <code>.stl</code> ou <code>.3mf</code> dans <strong>Visionneuse PBR &amp; .STL</strong> pour ajouter un socle sculpté.
+                    </p>
+
+                    <div class="grid grid-cols-3 gap-2">
+                        <a href="https://www.meshy.ai" target="_blank" rel="noopener noreferrer" class="py-2.5 px-2 rounded-xl gold-gradient text-zinc-950 font-extrabold text-[11px] flex items-center justify-center gap-1 text-center shadow-md shadow-amber-500/15">
+                            <span>Meshy 3D</span>
+                        </a>
+                        <a href="https://studio.tripo3d.ai" target="_blank" rel="noopener noreferrer" class="py-2.5 px-2 rounded-xl bg-studio-900 hover:bg-black border border-amber-400/45 text-amber-300 font-bold text-[11px] flex items-center justify-center gap-1 text-center">
+                            <span>Tripo3D</span>
+                        </a>
+                        <a href="https://makerworld.com/en/makerlab/imageTo3d" target="_blank" rel="noopener noreferrer" class="py-2.5 px-2 rounded-xl bg-studio-900 hover:bg-black border border-white/15 text-zinc-200 font-semibold text-[11px] flex items-center justify-center gap-1 text-center">
+                            <span>MakerWorld</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ONGLET 2 : VISIONNEUSE PBR & .STL / .3MF + SOCLES SCULPTÉS-->
+        <!-- ========================================================= -->
+        <section id="view-viewer3d" class="hidden space-y-5">
+
+            <div class="rounded-3xl bg-studio-900 border border-amber-500/25 p-4 space-y-3.5 shadow-2xl">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl gold-gradient flex items-center justify-center text-zinc-950 shrink-0">
+                            <i data-lucide="box" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-sm font-bold text-white leading-tight">Visionneuse PBR &amp; .STL / .3MF</h2>
+                            <p class="text-[11px] text-zinc-400">Socles Architecturaux • Base Z = 0 • K2 SE / K1 Max</p>
+                        </div>
+                    </div>
+                    <span id="loaded-model-badge" class="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/35 text-[10px] font-bold text-amber-300 shrink-0">
+                        Modèle Démo
+                    </span>
+                </div>
+
+                <!-- Importation locale .STL / .3MF / .GLB / .GLTF -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div class="relative rounded-2xl gold-gradient hover:brightness-105 active:scale-[0.98] transition py-3 px-4 flex items-center justify-center gap-2 text-zinc-950 font-extrabold text-xs shadow-lg shadow-amber-500/20 select-none overflow-hidden">
+                        <i data-lucide="upload" class="w-4 h-4 pointer-events-none"></i>
+                        <span class="pointer-events-none">Importer .STL / .3MF / .GLB</span>
+                        <input type="file" id="inputModel3D" accept=".stl,.3mf,.glb,.gltf,model/3mf,application/vnd.ms-package.3dmanufacturing-3dmodel+xml,model/gltf-binary,model/gltf+json,application/octet-stream,application/zip" class="native-file-overlay" aria-label="Importer un modèle 3D">
+                    </div>
+
+                    <button type="button" onclick="loadSampleSculptedBust()" class="py-3 px-4 rounded-2xl bg-studio-800 hover:bg-studio-700 active:scale-[0.98] transition border border-amber-400/30 text-amber-200 font-bold text-xs flex items-center justify-center gap-2">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
+                        <span>Buste Démo 3D</span>
+                    </button>
+                </div>
+
+                <!-- Sélecteur de Matériaux PBR + Filaire + Fond Studio -->
+                <div class="space-y-2 pt-1">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Matériaux PBR &amp; Éclairage Studio</span>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" id="btn-toggle-wireframe" onclick="toggleWireframeOverlay()" class="px-2.5 py-1 rounded-lg bg-studio-800 border border-white/15 text-[10px] font-bold text-zinc-300 hover:text-white transition">
+                                Filaire
+                            </button>
+                            <button type="button" id="btn-toggle-backdrop" onclick="toggleStudioBackdrop()" class="px-2.5 py-1 rounded-lg bg-zinc-200 text-zinc-900 border border-zinc-300 text-[10px] font-bold transition">
+                                Fond Gris Clair
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                        <button type="button" id="pbr-btn-alabaster" onclick="setPbrMaterialPreset('alabaster')" class="py-2 px-2 rounded-xl text-[11px] font-bold gold-gradient text-zinc-950 transition text-center">
+                            Albâtre Mat
+                        </button>
+                        <button type="button" id="pbr-btn-metal" onclick="setPbrMaterialPreset('metal')" class="py-2 px-2 rounded-xl text-[11px] font-semibold bg-studio-800 border border-white/10 text-zinc-300 hover:text-white transition text-center">
+                            Métal Brossé
+                        </button>
+                        <button type="button" id="pbr-btn-glass" onclick="setPbrMaterialPreset('glass')" class="py-2 px-2 rounded-xl text-[11px] font-semibold bg-studio-800 border border-white/10 text-zinc-300 hover:text-white transition text-center">
+                            Verre
+                        </button>
+                        <button type="button" id="pbr-btn-original" onclick="setPbrMaterialPreset('original')" class="py-2 px-2 rounded-xl text-[11px] font-semibold bg-studio-800 border border-white/10 text-zinc-300 hover:text-white transition text-center">
+                            Couleur Orig.
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Canevas 3D Three.js -->
+                <div id="pbr-canvas-container" class="relative w-full h-80 rounded-2xl bg-[#e5e7eb] border border-amber-500/35 overflow-hidden shadow-inner">
+                    <div class="absolute top-2.5 left-2.5 z-10 px-2.5 py-1 rounded-lg bg-zinc-950/75 backdrop-blur-md border border-white/10 text-[10px] font-medium text-zinc-200 pointer-events-none">
+                        1 doigt : Tourner • 2 doigts : Zoom
+                    </div>
+                    <div id="pbr-poly-badge" class="absolute top-2.5 right-2.5 z-10 px-2 py-1 rounded-lg bg-zinc-950/75 backdrop-blur-md border border-amber-400/30 text-[10px] font-mono text-amber-300 pointer-events-none">
+                        0 tris
+                    </div>
+                    <button type="button" onclick="resetThreeCamera()" class="absolute bottom-2.5 right-2.5 z-10 px-2.5 py-1 rounded-lg bg-zinc-950/80 hover:bg-black border border-white/15 text-[10px] font-semibold text-white active:scale-95 transition">
+                        Recentrer
+                    </button>
+                </div>
+
+                <!-- SÉLECTEUR DE SOCLES ARCHITECTURAUX SCULPTÉS ("AJOUTER UNE BASE") -->
+                <div class="p-3.5 rounded-2xl bg-black/65 border border-amber-400/35 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Ajouter une base (Géométrie 3D Réelle)</span>
+                        <span id="plinth-active-label" class="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-400/30 text-[10px] font-bold text-amber-300">
+                            Piédestal Dallé
+                        </span>
+                    </div>
+
+                    <!-- Grille des 5 options de socle avec vignettes SVG dédiées -->
+                    <div class="grid grid-cols-5 gap-1.5">
+                        <!-- 1. Piédestal Classique Mouluré & Dallé -->
+                        <button type="button" id="plinth-card-pedestal_tiled" onclick="selectPlinthType('pedestal_tiled')" class="p-1.5 rounded-xl bg-amber-500/15 border-2 border-amber-400 flex flex-col items-center gap-1 transition">
+                            <div class="w-full h-10 rounded-lg bg-studio-900 flex items-center justify-center">
+                                <svg viewBox="0 0 64 44" class="w-11 h-8">
+                                    <ellipse cx="32" cy="34" rx="26" ry="7" fill="#d6d3d1" stroke="#78716c" stroke-width="1.4"/>
+                                    <path d="M9 28 Q32 36 55 28 L55 34 Q32 41 9 34 Z" fill="#a8a29e"/>
+                                    <ellipse cx="32" cy="24" rx="21" ry="6" fill="#e7e5e4" stroke="#78716c" stroke-width="1.3"/>
+                                    <rect x="12" y="16" width="40" height="8" fill="#d6d3d1"/>
+                                    <ellipse cx="32" cy="16" rx="20" ry="5.5" fill="#f5f5f4" stroke="#78716c" stroke-width="1.3"/>
+                                    <path d="M18 14 L46 18 M18 18 L46 14 M32 10.5 L32 21.5" stroke="#57534e" stroke-width="1"/>
+                                    <ellipse cx="32" cy="15.5" rx="8" ry="2.2" fill="#a8a29e" stroke="#57534e" stroke-width="0.9"/>
+                                </svg>
+                            </div>
+                            <span class="text-[9px] font-bold text-amber-200 leading-tight text-center">Piédestal Dallé</span>
+                        </button>
+
+                        <!-- 2. Dalle Pierre Fissurée Antique -->
+                        <button type="button" id="plinth-card-cracked_stone" onclick="selectPlinthType('cracked_stone')" class="p-1.5 rounded-xl bg-studio-800/75 border border-white/10 hover:border-amber-400/40 flex flex-col items-center gap-1 transition">
+                            <div class="w-full h-10 rounded-lg bg-studio-900 flex items-center justify-center">
+                                <svg viewBox="0 0 64 44" class="w-11 h-8">
+                                    <ellipse cx="32" cy="27" rx="26" ry="8" fill="#a8a29e" stroke="#57534e" stroke-width="1.4"/>
+                                    <path d="M6 23 L6 27 Q32 35 58 27 L58 23 Z" fill="#78716c"/>
+                                    <ellipse cx="32" cy="23" rx="26" ry="7.5" fill="#e7e5e4" stroke="#57534e" stroke-width="1.3"/>
+                                    <path d="M14 20 L25 23 L21 29 M48 19 L39 24 L45 29 M31 16 L32 21" stroke="#44403c" stroke-width="1.2" fill="none"/>
+                                    <ellipse cx="32" cy="22" rx="8.5" ry="2.5" fill="#a8a29e" stroke="#57534e" stroke-width="0.9"/>
+                                </svg>
+                            </div>
+                            <span class="text-[9px] font-semibold text-zinc-300 leading-tight text-center">Pierre Fissurée</span>
+                        </button>
+
+                        <!-- 3. Galets & Pavés Rustiques -->
+                        <button type="button" id="plinth-card-cobblestone" onclick="selectPlinthType('cobblestone')" class="p-1.5 rounded-xl bg-studio-800/75 border border-white/10 hover:border-amber-400/40 flex flex-col items-center gap-1 transition">
+                            <div class="w-full h-10 rounded-lg bg-studio-900 flex items-center justify-center">
+                                <svg viewBox="0 0 64 44" class="w-11 h-8">
+                                    <ellipse cx="32" cy="26" rx="25" ry="8" fill="#78716c" stroke="#44403c" stroke-width="1.4"/>
+                                    <ellipse cx="32" cy="23" rx="22" ry="6.5" fill="#57534e"/>
+                                    <ellipse cx="20" cy="22" rx="4" ry="1.8" fill="#d6d3d1"/>
+                                    <ellipse cx="28" cy="20" rx="3.5" ry="1.6" fill="#a8a29e"/>
+                                    <ellipse cx="38" cy="21" rx="4.2" ry="1.8" fill="#e7e5e4"/>
+                                    <ellipse cx="44" cy="24" rx="3.6" ry="1.6" fill="#d6d3d1"/>
+                                    <ellipse cx="24" cy="25.5" rx="4" ry="1.7" fill="#e7e5e4"/>
+                                    <ellipse cx="34" cy="26" rx="4.2" ry="1.7" fill="#a8a29e"/>
+                                    <ellipse cx="32" cy="22.5" rx="7.5" ry="2.2" fill="#a8a29e" stroke="#44403c" stroke-width="0.9"/>
+                                </svg>
+                            </div>
+                            <span class="text-[9px] font-semibold text-zinc-300 leading-tight text-center">Galets Rustiques</span>
+                        </button>
+
+                        <!-- 4. Piédestal Musée Lisse -->
+                        <button type="button" id="plinth-card-smooth_pedestal" onclick="selectPlinthType('smooth_pedestal')" class="p-1.5 rounded-xl bg-studio-800/75 border border-white/10 hover:border-amber-400/40 flex flex-col items-center gap-1 transition">
+                            <div class="w-full h-10 rounded-lg bg-studio-900 flex items-center justify-center">
+                                <svg viewBox="0 0 64 44" class="w-11 h-8">
+                                    <ellipse cx="32" cy="31" rx="25" ry="7" fill="#a8a29e" stroke="#57534e" stroke-width="1.4"/>
+                                    <path d="M9 21 Q32 29 55 21 L55 31 Q32 38 9 31 Z" fill="#d6d3d1"/>
+                                    <ellipse cx="32" cy="20" rx="22" ry="6" fill="#f5f5f4" stroke="#78716c" stroke-width="1.3"/>
+                                </svg>
+                            </div>
+                            <span class="text-[9px] font-semibold text-zinc-300 leading-tight text-center">Piédestal Lisse</span>
+                        </button>
+
+                        <!-- 5. Sans socle -->
+                        <button type="button" id="plinth-card-none" onclick="selectPlinthType('none')" class="p-1.5 rounded-xl bg-studio-800/75 border border-white/10 hover:border-amber-400/40 flex flex-col items-center gap-1 transition">
+                            <div class="w-full h-10 rounded-lg bg-studio-900 flex items-center justify-center">
+                                <svg viewBox="0 0 64 44" class="w-11 h-8">
+                                    <circle cx="32" cy="22" r="12" fill="none" stroke="#71717a" stroke-width="2"/>
+                                    <line x1="23.5" y1="30.5" x2="40.5" y2="13.5" stroke="#71717a" stroke-width="2"/>
+                                </svg>
+                            </div>
+                            <span class="text-[9px] font-semibold text-zinc-300 leading-tight text-center">Sans socle</span>
+                        </button>
+                    </div>
+
+                    <!-- Curseurs Échelle & Rotation du socle (comme dans l'interface de référence) -->
+                    <div id="plinth-sliders-panel" class="space-y-2.5 pt-1 border-t border-white/10">
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between text-[11px]">
+                                <span class="text-zinc-300 font-medium">Échelle du socle</span>
+                                <div class="flex items-center gap-2">
+                                    <span id="plinth-scale-label" class="font-bold text-amber-400 font-mono">1.0×</span>
+                                    <button type="button" onclick="resetPlinthScale()" class="px-1.5 py-0.5 rounded bg-studio-800 border border-white/10 text-[10px] text-zinc-300 hover:text-white" title="Réinitialiser l'échelle">↺</button>
+                                </div>
+                            </div>
+                            <input id="plinth-scale-slider" type="range" min="0.6" max="1.6" step="0.05" value="1.0" oninput="onPlinthScaleChange(this.value)" class="w-full">
+                        </div>
+
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between text-[11px]">
+                                <span class="text-zinc-300 font-medium">Rotation du socle</span>
+                                <div class="flex items-center gap-2">
+                                    <span id="plinth-rotation-label" class="font-bold text-amber-400 font-mono">0°</span>
+                                    <button type="button" onclick="resetPlinthRotation()" class="px-1.5 py-0.5 rounded bg-studio-800 border border-white/10 text-[10px] text-zinc-300 hover:text-white" title="Réinitialiser la rotation">↺</button>
+                                </div>
+                            </div>
+                            <input id="plinth-rotation-slider" type="range" min="0" max="360" step="5" value="0" oninput="onPlinthRotationChange(this.value)" class="w-full">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Préparation Impression 3D -->
+                <div class="p-3.5 rounded-2xl bg-black/55 border border-amber-500/20 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Dimensions Totales &amp; Base Impression (mm)</span>
+                        <span class="px-2 py-0.5 rounded bg-emerald-950/80 border border-emerald-500/40 text-[10px] font-bold text-emerald-300">
+                            Base Z = 0
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="p-2 rounded-xl bg-studio-900 border border-white/10">
+                            <span class="block text-[10px] text-zinc-400 uppercase font-semibold">Largeur (X)</span>
+                            <span id="dim-x" class="text-xs font-bold text-white font-mono">-- mm</span>
+                        </div>
+                        <div class="p-2 rounded-xl bg-studio-900 border border-white/10">
+                            <span class="block text-[10px] text-zinc-400 uppercase font-semibold">Profondeur (Y)</span>
+                            <span id="dim-y" class="text-xs font-bold text-white font-mono">-- mm</span>
+                        </div>
+                        <div class="p-2 rounded-xl bg-studio-900 border border-amber-400/35">
+                            <span class="block text-[10px] text-amber-300 uppercase font-semibold">Hauteur (Z)</span>
+                            <span id="dim-z" class="text-xs font-bold text-amber-300 font-mono">-- mm</span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-1">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="text-zinc-300 font-medium">Hauteur figurine (50 – 300 mm)</span>
+                            <span id="target-height-label" class="font-bold text-amber-400 font-mono">150 mm (15.0 cm)</span>
+                        </div>
+                        <input id="target-height-slider" type="range" min="50" max="300" step="5" value="150" oninput="onTargetHeightSliderChange(this.value)" class="w-full">
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 pt-1 border-t border-white/10">
+                        <span class="text-[11px] text-zinc-400">Plateau K2 SE / K1 Max prêt</span>
+                        <button type="button" onclick="alignModelBaseToZero()" class="px-2.5 py-1.5 rounded-xl bg-studio-800 hover:bg-studio-700 border border-amber-400/35 text-[11px] font-bold text-amber-300 active:scale-95 transition">
+                            Aligner Base Z = 0
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Boutons d'Export .STL & .GLB -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <button type="button" onclick="exportBinaryStl()" class="py-3.5 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] transition text-zinc-950 font-extrabold text-xs shadow-xl shadow-emerald-500/20 flex items-center justify-center gap-2">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>Exporter .STL (Creality Print)</span>
+                    </button>
+
+                    <button type="button" onclick="exportBinaryGlb()" class="py-3.5 px-4 rounded-2xl gold-gradient hover:brightness-105 active:scale-[0.98] transition text-zinc-950 font-extrabold text-xs shadow-xl shadow-amber-500/20 flex items-center justify-center gap-2">
+                        <i data-lucide="box" class="w-4 h-4"></i>
+                        <span>Exporter .GLB</span>
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ONGLET 3 : COLLECTION LOCALE (LOCALSTORAGE)               -->
+        <!-- ========================================================= -->
+        <section id="view-gallery" class="hidden space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-base font-bold text-white">Ma Collection 1/7</h2>
+                    <p class="text-[11px] text-zinc-400">Sauvegardée localement sur votre iPhone</p>
+                </div>
+                <button type="button" onclick="clearHistory()" class="px-3 py-1.5 rounded-xl bg-red-500/10 border border-red-500/25 text-xs font-semibold text-red-300 hover:bg-red-500/20 transition">
+                    Tout effacer
+                </button>
+            </div>
+
+            <div id="gallery-grid" class="grid grid-cols-2 gap-3"></div>
+
+            <div id="gallery-empty" class="py-12 text-center space-y-2 rounded-3xl bg-studio-900 border border-amber-500/15 p-6">
+                <i data-lucide="archive" class="w-8 h-8 text-zinc-600 mx-auto"></i>
+                <p class="text-sm font-medium text-zinc-300">Aucune figurine enregistrée</p>
+                <p class="text-xs text-zinc-500">Générez un rendu Pixar ou 1/7 puis appuyez sur « Sauvegarder ».</p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Barre de navigation inférieure fixe à 3 onglets -->
+    <nav class="fixed bottom-0 left-0 right-0 z-40 ios-glass border-t border-amber-500/20 px-4 pt-2 pb-[calc(env(safe-area-inset-bottom,12px)+6px)]">
+        <div class="max-w-lg mx-auto grid grid-cols-3 gap-2">
+            <button type="button" onclick="switchTab('studio')" id="tab-studio" class="flex flex-col items-center justify-center gap-1 py-1 text-amber-400 transition">
+                <i data-lucide="sparkles" class="w-5 h-5"></i>
+                <span class="text-[11px] font-bold">Studio 1/7</span>
+            </button>
+
+            <button type="button" onclick="switchTab('viewer3d')" id="tab-viewer3d" class="flex flex-col items-center justify-center gap-1 py-1 text-zinc-500 hover:text-zinc-300 transition">
+                <i data-lucide="box" class="w-5 h-5"></i>
+                <span class="text-[11px] font-bold">Visionneuse PBR &amp; .STL</span>
+            </button>
+
+            <button type="button" onclick="switchTab('gallery')" id="tab-gallery" class="flex flex-col items-center justify-center gap-1 py-1 text-zinc-500 hover:text-zinc-300 transition">
+                <div class="relative">
+                    <i data-lucide="layout-grid" class="w-5 h-5"></i>
+                    <span id="collection-count-badge" class="hidden absolute -top-1 -right-2.5 px-1.5 py-0.5 rounded-full gold-gradient text-zinc-950 text-[9px] font-extrabold">0</span>
+                </div>
+                <span class="text-[11px] font-bold">Collection</span>
+            </button>
+        </div>
+    </nav>
+
+    <script>
+        // =========================================================================
+        // 1. SECOURS ICÔNES SVG SI LUCIDE CDN EST BLOQUÉ / HORS LIGNE
+        // =========================================================================
+        const FALLBACK_SVG_ICONS = {
+            'crown': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>',
+            'settings': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+            'sparkles': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>',
+            'key-round': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18v3c0 .6.4 1 1 1h4v-3h3v-3h2l1.4-1.4a6.5 6.5 0 1 0-4-4Z"/><circle cx="16.5" cy="7.5" r=".5"/></svg>',
+            'x': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
+            'share': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>',
+            'alert-triangle': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+            'image-plus': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>',
+            'folder-open': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg>',
+            'camera': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>',
+            'refresh-cw': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>',
+            'users': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+            'wand-2': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72Z"/><path d="m14 7 3 3"/></svg>',
+            'alert-circle': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+            'move-horizontal': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 8 22 12 18 16"/><polyline points="6 8 2 12 6 16"/><line x1="2" y1="12" x2="22" y2="12"/></svg>',
+            'download': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+            'maximize-2': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>',
+            'check-circle-2': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>',
+            'box': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>',
+            'bookmark-plus': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/><line x1="12" y1="7" x2="12" y2="13"/><line x1="15" y1="10" x2="9" y2="10"/></svg>',
+            'upload': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',
+            'archive': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>',
+            'layout-grid': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>',
+            'trash-2': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>'
+        };
+
+        function ensureIconsRendered() {
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                try {
+                    window.lucide.createIcons();
+                    return;
+                } catch (_) {}
+            }
+            document.querySelectorAll('[data-lucide]').forEach((el) => {
+                const name = el.getAttribute('data-lucide');
+                if (name && FALLBACK_SVG_ICONS[name] && !el.querySelector('svg')) {
+                    el.innerHTML = FALLBACK_SVG_ICONS[name];
+                }
+            });
+        }
+
+        // =========================================================================
+        // 2. PROMPTS IA ADAPTATIFS (PIED À TÊTE VS BUSTE SUR SOCLE)
+        // =========================================================================
+        function buildPromptByModeAndFraming(mode, framing) {
+            const isBust = framing === 'bust_plinth';
+            const subjectScope = isBust
+                ? "a bust and upper torso collectible sculpture from chest/shoulders to top of head cleanly seated on a solid round or cylindrical plinth base, no legs, no lower body"
+                : "a full-body collectible figurine from feet to head with arms slightly separated from the torso so limbs do not merge during 3D reconstruction, standing on a solid plinth base";
+
+            if (mode === 'pixar_stl') {
+                return `Transform the person(s) in this photo into ${subjectScope} in a 3D Pixar-inspired collectible style. Preserve exact facial features, hairstyle, clothing colors, and joyful expressions with smooth matte resin textures. Isolated on a pure solid white background (#FFFFFF) with soft even studio lighting, no picture frame, no table props, and clean solid watertight geometry suitable for Meshy 3D and Tripo3D.`;
+            }
+            if (mode === 'pixar_frame') {
+                return `Transform the people in this photo into ${subjectScope} in a 3D Pixar-inspired collectible style standing on a rectangular dark wood pedestal base with a small engraved metal plaque on a neutral beige tabletop, with a light-colored wooden picture frame displaying the original photo leaning in the background on the left. Warm natural window light, macro photography.`;
+            }
+            if (mode === 'turnaround') {
+                return `Create a clean 4-view orthographic 3D turnaround sheet (Front view, Left profile view, Right profile view, Back view arranged side by side) of ${subjectScope} standing upright on a thick solid round plinth base, isolated on a pure solid white background (#FFFFFF) with even lighting and clean watertight proportions for 3D reconstruction in Meshy 3D and Tripo3D.`;
+            }
+            return `Transform the person(s) in this photo into ${subjectScope} as a hyper-realistic 1/7 scale collectible PVC and hand-painted resin figurine standing on a sleek round black acrylic display base on a clean studio desk with soft macro studio lighting.`;
+        }
+
+        const state = {
+            sourceDataUrl: null,
+            sourceBase64: null,
+            sourceMimeType: 'image/jpeg',
+            sourceObjectUrl: null,
+            framingMode: 'full_body',
+            generationMode: 'pixar_stl',
+            activeAsset: 'pixar_stl',
+            assets: {
+                pixar_stl: null,
+                pixar_frame: null,
+                turnaround: null,
+                figurine: null
+            },
+            customGeminiKey: '',
+            history: [],
+            viewer3D: {
+                materialPreset: 'alabaster',
+                wireframe: false,
+                lightBackdrop: true,
+                targetHeightMm: 150,
+                modelName: 'Modèle Démo',
+                plinthType: 'pedestal_tiled',
+                plinthScale: 1.0,
+                plinthRotationDeg: 0
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            ensureIconsRendered();
+            loadGeminiKeyFromStorage();
+            loadHistoryFromStorage();
+            bindNativePhotoInputs();
+            bindNative3DFileInput();
+            initComparisonSlider();
+            updateFramingAndModeLabels();
+        });
+
+        // =========================================================================
+        // 3. NAVIGATION, MODALES SÉCURISÉES & NOTIFICATIONS
+        // =========================================================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const el = document.createElement('div');
+            const isErr = type === 'error';
+            el.className = `px-4 py-2.5 rounded-2xl shadow-2xl text-xs font-bold border backdrop-blur-md transition-all max-w-sm text-center ${
+                isErr
+                    ? 'bg-red-950/95 border-red-500/50 text-red-100'
+                    : 'bg-zinc-950/95 border-amber-400/45 text-amber-200'
+            }`;
+            el.textContent = message;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 250);
+            }, 3200);
+        }
+
+        function switchTab(tabName) {
+            const views = {
+                studio: document.getElementById('view-studio'),
+                viewer3d: document.getElementById('view-viewer3d'),
+                gallery: document.getElementById('view-gallery')
+            };
+            const tabs = {
+                studio: document.getElementById('tab-studio'),
+                viewer3d: document.getElementById('tab-viewer3d'),
+                gallery: document.getElementById('tab-gallery')
+            };
+
+            Object.keys(views).forEach(k => {
+                if (views[k]) views[k].classList.toggle('hidden', k !== tabName);
+                if (tabs[k]) {
+                    tabs[k].className = (k === tabName)
+                        ? 'flex flex-col items-center justify-center gap-1 py-1 text-amber-400 transition'
+                        : 'flex flex-col items-center justify-center gap-1 py-1 text-zinc-500 hover:text-zinc-300 transition';
+                }
+            });
+
+            if (tabName === 'viewer3d') {
+                ensurePbrViewerInitialized();
+                setTimeout(resizePbrCanvas, 40);
+            } else if (tabName === 'gallery') {
+                renderGallery();
+            }
+        }
+
+        function openApiSettingsModal() {
+            const modal = document.getElementById('api-settings-modal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.style.display = 'flex';
+            ensureIconsRendered();
+        }
+
+        function closeApiSettingsModal() {
+            const modal = document.getElementById('api-settings-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.style.display = 'none';
+        }
+
+        function saveGeminiKeyToStorage(val) {
+            state.customGeminiKey = (val || '').trim();
+            try {
+                if (state.customGeminiKey) {
+                    localStorage.setItem('figurine_studio_gemini_key_v57', state.customGeminiKey);
+                } else {
+                    localStorage.removeItem('figurine_studio_gemini_key_v57');
+                }
+            } catch (_) {}
+        }
+
+        function clearCustomGeminiKey() {
+            const input = document.getElementById('input-gemini-key');
+            if (input) input.value = '';
+            saveGeminiKeyToStorage('');
+            showToast("Clé personnalisée effacée (clé intégrée active).");
+        }
+
+        function loadGeminiKeyFromStorage() {
+            try {
+                const saved = localStorage.getItem('figurine_studio_gemini_key_v57')
+                    || localStorage.getItem('figurine_studio_gemini_key_v56')
+                    || localStorage.getItem('figurine_studio_gemini_key_v54')
+                    || '';
+                state.customGeminiKey = saved;
+                const input = document.getElementById('input-gemini-key');
+                if (input && saved) input.value = saved;
+            } catch (_) {}
+        }
+
+        function getEffectiveGeminiKey() {
+            const apiKey = "";
+            return state.customGeminiKey || apiKey;
+        }
+
+        // =========================================================================
+        // 4. IMPORTATION PHOTO iOS NATIVE & GOOGLE SITES
+        // =========================================================================
+        function showImportError(msg) {
+            const banner = document.getElementById('import-error-banner');
+            const details = document.getElementById('import-error-details');
+            if (!banner || !details) return;
+            details.textContent = msg;
+            banner.classList.remove('hidden');
+            ensureIconsRendered();
+        }
+
+        function hideImportError() {
+            const banner = document.getElementById('import-error-banner');
+            if (banner) banner.classList.add('hidden');
+        }
+
+        function loadImageAsync(src) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.onload = async () => {
+                    try {
+                        if (typeof img.decode === 'function') await img.decode();
+                    } catch (_) {}
+                    resolve(img);
+                };
+                img.onerror = () => reject(new Error("Impossible de décoder l'image sélectionnée."));
+                img.src = src;
+            });
+        }
+
+        function readFileAsDataUrl(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => reject(new Error("Erreur de lecture FileReader."));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function bindNativePhotoInputs() {
+            ['inputGallery', 'inputCamera', 'inputGalleryChange'].forEach(id => {
+                const input = document.getElementById(id);
+                if (!input) return;
+
+                const handleSelection = async (event) => {
+                    const file = event.target?.files?.[0];
+                    if (!file) return;
+                    await processSelectedPhotoFile(file);
+                    try { input.value = ''; } catch (_) {}
+                };
+
+                input.addEventListener('change', handleSelection);
+                input.addEventListener('input', handleSelection);
+            });
+        }
+
+        async function processSelectedPhotoFile(file) {
+            hideImportError();
+            hideGenerationError();
+
+            if (!file || file.size === 0) {
+                showImportError("Fichier vide (0 octet). Vérifie que la photo iCloud est bien téléchargée sur l'iPhone puis réessaie.");
+                showToast("Fichier vide (0 octet).", "error");
+                return;
+            }
+
+            const fileName = file.name || 'photo_iphone.jpg';
+            const sizeKb = Math.max(1, Math.round(file.size / 1024));
+            let previewSrc = null;
+
+            if (state.sourceObjectUrl) {
+                try { URL.revokeObjectURL(state.sourceObjectUrl); } catch (_) {}
+                state.sourceObjectUrl = null;
+            }
+
+            try {
+                state.sourceObjectUrl = URL.createObjectURL(file);
+                previewSrc = state.sourceObjectUrl;
+            } catch (_) {
+                previewSrc = await readFileAsDataUrl(file);
+            }
+
+            applyPreviewUi(previewSrc, fileName, 'Chargement...');
+
+            try {
+                let decodedImg = null;
+                try {
+                    decodedImg = await loadImageAsync(previewSrc);
+                } catch (_) {
+                    const rawDataUrl = await readFileAsDataUrl(file);
+                    previewSrc = rawDataUrl;
+                    decodedImg = await loadImageAsync(rawDataUrl);
+                }
+
+                const origW = decodedImg.naturalWidth || decodedImg.width || 1024;
+                const origH = decodedImg.naturalHeight || decodedImg.height || 1024;
+                const maxSide = 1024;
+                const ratio = Math.min(1, maxSide / Math.max(origW, origH));
+                const targetW = Math.max(1, Math.round(origW * ratio));
+                const targetH = Math.max(1, Math.round(origH * ratio));
+
+                const canvas = document.createElement('canvas');
+                canvas.width = targetW;
+                canvas.height = targetH;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, targetW, targetH);
+                ctx.drawImage(decodedImg, 0, 0, targetW, targetH);
+
+                const jpegDataUrl = canvas.toDataURL('image/jpeg', 0.90);
+                const base64Part = jpegDataUrl.split(',')[1];
+                if (!base64Part || base64Part.length < 32) throw new Error("Canvas JPEG vide.");
+
+                state.sourceDataUrl = jpegDataUrl;
+                state.sourceBase64 = base64Part;
+                state.sourceMimeType = 'image/jpeg';
+
+                applyPreviewUi(jpegDataUrl, fileName, `${targetW} × ${targetH} px`);
+                showToast(`Photo prête • ${fileName}`);
+            } catch (err) {
+                try {
+                    const rawDataUrl = await readFileAsDataUrl(file);
+                    const commaIdx = rawDataUrl.indexOf(',');
+                    const header = rawDataUrl.slice(0, commaIdx);
+                    const mimeMatch = header.match(/data:([^;]+);base64/);
+                    state.sourceDataUrl = rawDataUrl;
+                    state.sourceBase64 = rawDataUrl.slice(commaIdx + 1);
+                    state.sourceMimeType = mimeMatch ? mimeMatch[1] : (file.type || 'image/jpeg');
+                    applyPreviewUi(rawDataUrl, fileName, `${sizeKb} Ko`);
+                    showToast(`Photo prête • ${fileName}`);
+                } catch (fallbackErr) {
+                    showImportError(`Impossible de lire "${fileName}" : ${fallbackErr.message}`);
+                    showToast("Erreur d'importation photo.", "error");
+                }
+            }
+        }
+
+        function applyPreviewUi(imgSrc, fileName, dimsText) {
+            const previewImg = document.getElementById('source-preview-img');
+            const emptyState = document.getElementById('empty-upload-state');
+            const previewState = document.getElementById('preview-upload-state');
+            const readyPill = document.getElementById('source-ready-pill');
+            const filenameBadge = document.getElementById('source-filename-badge');
+            const dimsBadge = document.getElementById('source-dims-badge');
+            const btnGenerate = document.getElementById('btn-generate');
+
+            if (previewImg) previewImg.src = imgSrc;
+            if (emptyState) emptyState.classList.add('hidden');
+            if (previewState) previewState.classList.remove('hidden');
+            if (readyPill) readyPill.textContent = `Photo prête • ${fileName}`;
+            if (filenameBadge) filenameBadge.textContent = fileName;
+            if (dimsBadge) dimsBadge.textContent = dimsText;
+            if (btnGenerate) btnGenerate.disabled = false;
+            ensureIconsRendered();
+        }
+
+        function loadDemoPortrait() {
+            hideImportError();
+            hideGenerationError();
+
+            const c = document.createElement('canvas');
+            c.width = 768;
+            c.height = 1024;
+            const ctx = c.getContext('2d');
+
+            const bgGrad = ctx.createLinearGradient(0, 0, 0, 1024);
+            bgGrad.addColorStop(0, '#dbeafe');
+            bgGrad.addColorStop(1, '#93c5fd');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, 768, 1024);
+
+            ctx.fillStyle = '#1e3a8a';
+            ctx.beginPath();
+            ctx.ellipse(384, 860, 220, 240, 0, Math.PI, 0);
+            ctx.fill();
+            ctx.fillRect(164, 860, 440, 164);
+
+            ctx.fillStyle = '#f8fafc';
+            ctx.beginPath();
+            ctx.moveTo(320, 625);
+            ctx.lineTo(448, 625);
+            ctx.lineTo(384, 710);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#f1c29b';
+            ctx.fillRect(342, 540, 84, 100);
+
+            ctx.fillStyle = '#f6cba6';
+            ctx.beginPath();
+            ctx.ellipse(384, 410, 128, 158, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#292524';
+            ctx.beginPath();
+            ctx.ellipse(384, 315, 136, 105, 0, Math.PI, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#1c1917';
+            ctx.beginPath();
+            ctx.arc(336, 395, 13, 0, Math.PI * 2);
+            ctx.arc(432, 395, 13, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#9a3412';
+            ctx.lineWidth = 7;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.arc(384, 455, 42, 0.15 * Math.PI, 0.85 * Math.PI);
+            ctx.stroke();
+
+            const demoDataUrl = c.toDataURL('image/jpeg', 0.92);
+            state.sourceDataUrl = demoDataUrl;
+            state.sourceBase64 = demoDataUrl.split(',')[1];
+            state.sourceMimeType = 'image/jpeg';
+
+            applyPreviewUi(demoDataUrl, 'portrait_demo_test.jpg', '768 × 1024 px');
+            showToast("Photo prête • portrait_demo_test.jpg");
+        }
+
+        // =========================================================================
+        // 5. CADRAGE & GÉNÉRATION IA GEMINI
+        // =========================================================================
+        function selectFramingMode(framing) {
+            state.framingMode = framing;
+            updateFramingAndModeLabels();
+        }
+
+        function selectGenerationMode(mode) {
+            state.generationMode = mode;
+            updateFramingAndModeLabels();
+        }
+
+        function getFramingLabel() {
+            return state.framingMode === 'bust_plinth' ? 'Buste sur socle' : 'Pied à tête';
+        }
+
+        function updateFramingAndModeLabels() {
+            ['full_body', 'bust_plinth'].forEach(f => {
+                const btn = document.getElementById(`framing-${f}`);
+                if (!btn) return;
+                btn.className = (f === state.framingMode)
+                    ? 'p-2.5 rounded-2xl gold-gradient text-zinc-950 font-extrabold text-xs text-center transition shadow-md'
+                    : 'p-2.5 rounded-2xl bg-studio-800 border border-white/10 text-zinc-300 hover:text-white font-semibold text-xs text-center transition';
+            });
+
+            ['pixar_stl', 'pixar_frame', 'turnaround', 'figurine'].forEach(m => {
+                const el = document.getElementById(`gen-mode-${m}`);
+                if (!el) return;
+                el.className = (m === state.generationMode)
+                    ? 'text-left p-3.5 rounded-2xl bg-amber-500/15 border-2 border-amber-400 transition flex items-start gap-3 shadow-lg shadow-amber-500/10'
+                    : 'text-left p-3 rounded-2xl bg-studio-800/70 border border-white/10 hover:border-amber-500/35 transition flex items-start gap-3';
+            });
+
+            const descPixar = document.getElementById('desc-pixar_stl');
+            if (descPixar) {
+                descPixar.textContent = state.framingMode === 'bust_plinth'
+                    ? 'Buste propre posé sur socle plein, fond blanc pur (#FFFFFF) prêt pour Meshy 3D et Tripo3D.'
+                    : 'Silhouette complète du pied à la tête avec bras légèrement dégagés sur socle plein et fond blanc pur (#FFFFFF).';
+            }
+
+            const fLabel = getFramingLabel();
+            const btnLabels = {
+                pixar_stl: `Générer Pixar 3D (${fLabel}) — Fond Blanc Pur`,
+                pixar_frame: `Générer Groupe Pixar 3D (${fLabel}) & Cadre`,
+                turnaround: `Générer Turnaround 4 Vues (${fLabel})`,
+                figurine: `Générer Figurine Studio 1/7 (${fLabel})`
+            };
+            const btnText = document.getElementById('btn-generate-text');
+            if (btnText) btnText.textContent = btnLabels[state.generationMode] || btnLabels.pixar_stl;
+        }
+
+        function showGenerationError(message) {
+            const banner = document.getElementById('generation-error-banner');
+            const details = document.getElementById('generation-error-details');
+            if (!banner || !details) return;
+            details.textContent = message;
+            banner.classList.remove('hidden');
+            ensureIconsRendered();
+        }
+
+        function hideGenerationError() {
+            const banner = document.getElementById('generation-error-banner');
+            if (banner) banner.classList.add('hidden');
+        }
+
+        async function fetchWithRetry(url, payload, maxRetries = 3) {
+            let delay = 1000;
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) {
+                        if ((response.status === 429 || response.status >= 500) && attempt < maxRetries) {
+                            await new Promise(r => setTimeout(r, delay));
+                            delay *= 2;
+                            continue;
+                        }
+                        let errMsg = `HTTP ${response.status}`;
+                        try {
+                            const errJson = await response.json();
+                            if (errJson?.error?.message) errMsg = errJson.error.message;
+                        } catch (_) {
+                            const errText = await response.text();
+                            if (errText) errMsg += `: ${errText.slice(0, 180)}`;
+                        }
+                        throw new Error(errMsg);
+                    }
+                    return await response.json();
+                } catch (err) {
+                    if (attempt === maxRetries) throw err;
+                    await new Promise(r => setTimeout(r, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        async function callGeminiImageModel(promptText) {
+            const key = getEffectiveGeminiKey();
+            const payload = {
+                contents: [{
+                    role: "user",
+                    parts: [
+                        { text: promptText },
+                        {
+                            inlineData: {
+                                mimeType: state.sourceMimeType || "image/jpeg",
+                                data: state.sourceBase64
+                            }
+                        }
+                    ]
+                }],
+                generationConfig: {
+                    responseModalities: ["TEXT", "IMAGE"]
+                }
+            };
+
+            const modelsToTry = ["gemini-2.5-flash-image", "gemini-3.1-flash-image-preview"];
+            let lastError = null;
+
+            for (const modelName of modelsToTry) {
+                try {
+                    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(key)}`;
+                    const result = await fetchWithRetry(apiUrl, payload);
+                    const parts = result?.candidates?.[0]?.content?.parts || [];
+                    const imagePart = parts.find(p => p.inlineData && p.inlineData.data);
+                    if (!imagePart) {
+                        const textPart = parts.find(p => p.text)?.text;
+                        throw new Error(textPart || "Le modèle Gemini n'a renvoyé aucune image.");
+                    }
+                    const mime = imagePart.inlineData.mimeType || "image/png";
+                    return `data:${mime};base64,${imagePart.inlineData.data}`;
+                } catch (err) {
+                    lastError = err;
+                }
+            }
+
+            throw lastError || new Error("Impossible d'obtenir une image depuis l'API Gemini. Vérifiez votre clé API dans les réglages.");
+        }
+
+        async function runGenerationWorkflow() {
+            if (!state.sourceBase64) {
+                showToast("Importez d'abord une photo.", "error");
+                return;
+            }
+
+            const btnGenerate = document.getElementById('btn-generate');
+            const loadingPanel = document.getElementById('loading-panel');
+            const loadingTitle = document.getElementById('loading-title');
+            const loadingSubtitle = document.getElementById('loading-subtitle');
+
+            btnGenerate.disabled = true;
+            loadingPanel.classList.remove('hidden');
+            hideGenerationError();
+            hideSaveDestinationBanner();
+
+            const promptText = buildPromptByModeAndFraming(state.generationMode, state.framingMode);
+            const fLabel = getFramingLabel();
+
+            try {
+                loadingTitle.textContent = `Génération ${fLabel} en cours...`;
+                loadingSubtitle.textContent = "Préparation du visuel sur fond blanc pur (#FFFFFF) pour Meshy 3D / Tripo3D";
+                const generatedUrl = await callGeminiImageModel(promptText);
+                state.assets[state.generationMode] = generatedUrl;
+                switchActiveAsset(state.generationMode);
+                showToast(`Rendu ${fLabel} prêt !`);
+
+                const resultCard = document.getElementById('result-inspection-card');
+                resultCard.classList.remove('hidden');
+                resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            } catch (err) {
+                const rawMsg = err?.message || "Erreur inconnue lors de l'appel Gemini.";
+                const friendlyMsg = rawMsg.includes("API key") || rawMsg.includes("403") || rawMsg.includes("400")
+                    ? `Clé API Gemini manquante ou invalide (${rawMsg}). Appuyez sur l'icône d'engrenage en haut à droite pour renseigner votre clé.`
+                    : `Erreur Gemini : ${rawMsg}`;
+                showGenerationError(friendlyMsg);
+                showToast("Échec de génération IA.", "error");
+            } finally {
+                loadingPanel.classList.add('hidden');
+                btnGenerate.disabled = false;
+            }
+        }
+
+        function switchActiveAsset(assetKey) {
+            state.activeAsset = assetKey;
+            const badge = document.getElementById('result-badge');
+            const fLabel = getFramingLabel();
+
+            const badgeLabels = {
+                pixar_stl: `Pixar 3D • ${fLabel} • Fond Blanc Pur (#FFFFFF)`,
+                pixar_frame: `Groupe Pixar 3D • ${fLabel} • Socle Bois`,
+                turnaround: `Turnaround 4 Vues • ${fLabel} • #FFFFFF`,
+                figurine: `Studio 1/7 • ${fLabel} • Résine & PVC`
+            };
+
+            const url = getActiveAssetUrl();
+            if (url) {
+                document.getElementById('result-img').src = url;
+                document.getElementById('compare-after-img').src = url;
+                document.getElementById('compare-before-img').src = state.sourceDataUrl || url;
+                if (badge) badge.textContent = badgeLabels[assetKey] || 'Pixar 3D';
+                setViewerMode('single');
+            }
+        }
+
+        function getActiveAssetUrl() {
+            return state.assets[state.activeAsset]
+                || state.assets.pixar_stl
+                || state.assets.turnaround
+                || state.assets.pixar_frame
+                || state.assets.figurine
+                || null;
+        }
+
+        function setViewerMode(mode) {
+            const cSingle = document.getElementById('container-single');
+            const cCompare = document.getElementById('container-compare');
+            const bSingle = document.getElementById('mode-single');
+            const bCompare = document.getElementById('mode-compare');
+
+            if (mode === 'compare') {
+                cSingle.classList.add('hidden');
+                cCompare.classList.remove('hidden');
+                bCompare.className = 'flex-1 py-1.5 rounded-xl text-xs font-bold gold-gradient text-zinc-950 transition';
+                bSingle.className = 'flex-1 py-1.5 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white transition';
+                setTimeout(syncCompareImageWidths, 20);
+            } else {
+                cCompare.classList.add('hidden');
+                cSingle.classList.remove('hidden');
+                bSingle.className = 'flex-1 py-1.5 rounded-xl text-xs font-bold gold-gradient text-zinc-950 transition';
+                bCompare.className = 'flex-1 py-1.5 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white transition';
+            }
+        }
+
+        function syncCompareImageWidths() {
+            const container = document.getElementById('container-compare');
+            const beforeImg = document.getElementById('compare-before-img');
+            if (container && beforeImg && container.offsetWidth > 0) {
+                beforeImg.style.width = `${container.offsetWidth}px`;
+            }
+        }
+
+        function initComparisonSlider() {
+            const container = document.getElementById('container-compare');
+            const wrapper = document.getElementById('compare-before-wrapper');
+            const slider = document.getElementById('compare-slider');
+            let isDragging = false;
+
+            const updatePos = (clientX) => {
+                const rect = container.getBoundingClientRect();
+                if (!rect.width) return;
+                let pct = ((clientX - rect.left) / rect.width) * 100;
+                pct = Math.max(2, Math.min(98, pct));
+                wrapper.style.width = `${pct}%`;
+                slider.style.left = `${pct}%`;
+            };
+
+            container.addEventListener('mousedown', e => { isDragging = true; updatePos(e.clientX); });
+            window.addEventListener('mousemove', e => { if (isDragging) updatePos(e.clientX); });
+            window.addEventListener('mouseup', () => { isDragging = false; });
+
+            container.addEventListener('touchstart', e => {
+                isDragging = true;
+                if (e.touches[0]) updatePos(e.touches[0].clientX);
+            }, { passive: true });
+            container.addEventListener('touchmove', e => {
+                if (isDragging && e.touches[0]) updatePos(e.touches[0].clientX);
+            }, { passive: true });
+            container.addEventListener('touchend', () => { isDragging = false; });
+            window.addEventListener('resize', syncCompareImageWidths);
+        }
+
+        // =========================================================================
+        // 6. ENREGISTREMENT NATIF iOS (PHOTOS / iCLOUD DRIVE) & PLEIN ÉCRAN HD
+        // =========================================================================
+        function getExportPngFilename() {
+            const framingSlug = state.framingMode === 'bust_plinth' ? 'buste_socle' : 'pied_tete';
+            return `figurine_${framingSlug}_${state.activeAsset}_meshy_tripo.png`;
+        }
+
+        function showSaveDestinationBanner(title, text) {
+            const banner = document.getElementById('save-destination-banner');
+            const titleEl = document.getElementById('save-destination-title');
+            const textEl = document.getElementById('save-destination-text');
+            if (!banner || !titleEl || !textEl) return;
+            titleEl.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i><span>${title}</span>`;
+            textEl.textContent = text;
+            banner.classList.remove('hidden');
+            ensureIconsRendered();
+        }
+
+        function hideSaveDestinationBanner() {
+            const banner = document.getElementById('save-destination-banner');
+            if (banner) banner.classList.add('hidden');
+        }
+
+        async function buildGenuinePngFileFromUrl(dataUrl, customFileName) {
+            const img = await loadImageAsync(dataUrl);
+            const canvas = document.createElement('canvas');
+            canvas.width = img.naturalWidth || 1024;
+            canvas.height = img.naturalHeight || 1024;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+            const blob = await new Promise((resolve, reject) => {
+                canvas.toBlob((b) => {
+                    if (b) resolve(b);
+                    else reject(new Error("Conversion PNG échouée."));
+                }, 'image/png', 1.0);
+            });
+
+            const fileName = customFileName || getExportPngFilename();
+            const file = new File([blob], fileName, { type: 'image/png' });
+            return { blob, file, fileName };
+        }
+
+        async function shareOrSaveToIosPhotosAndIcloud(overrideUrl = null) {
+            const url = overrideUrl || getActiveAssetUrl();
+            if (!url) {
+                showToast("Générez d'abord un visuel HD.", "error");
+                return;
+            }
+
+            try {
+                const { file, fileName } = await buildGenuinePngFileFromUrl(url, getExportPngFilename());
+
+                if (navigator.canShare && navigator.canShare({ files: [file] }) && typeof navigator.share === 'function') {
+                    await navigator.share({
+                        files: [file],
+                        title: 'Figurine 3D HD',
+                        text: 'Visuel HD prêt pour Meshy 3D / Tripo3D'
+                    });
+                    showSaveDestinationBanner(
+                        "Feuille de partage iOS ouverte",
+                        `Choisissez « Enregistrer l'image » pour Photos ou « Enregistrer dans Fichiers » pour iCloud Drive (${fileName}).`
+                    );
+                    showToast("Partage iOS effectué !");
+                } else {
+                    showSaveDestinationBanner(
+                        "Utilisez l'appui long sur l'image HD",
+                        "Maintenez votre doigt sur l'image HD ouverte ci-dessous puis touchez « Enregistrer dans Photos »."
+                    );
+                    openFullscreenHdModal(url);
+                }
+            } catch (err) {
+                if (err && err.name === 'AbortError') {
+                    showToast("Partage annulé.");
+                    return;
+                }
+                showSaveDestinationBanner(
+                    "Utilisez l'appui long sur l'image HD",
+                    "Maintenez votre doigt sur l'image HD ouverte ci-dessous puis touchez « Enregistrer dans Photos »."
+                );
+                openFullscreenHdModal(url);
+            }
+        }
+
+        async function directDownloadPngFallback() {
+            const url = getActiveAssetUrl();
+            if (!url) {
+                showToast("Générez d'abord un visuel HD.", "error");
+                return;
+            }
+
+            try {
+                const { blob, fileName } = await buildGenuinePngFileFromUrl(url, getExportPngFilename());
+                const objUrl = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = objUrl;
+                a.download = fileName;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(objUrl), 5000);
+
+                showSaveDestinationBanner(
+                    "Fichier enregistré dans Téléchargements",
+                    `Retrouvez "${fileName}" dans l'app Fichiers → iCloud Drive → Téléchargements.`
+                );
+                showToast("PNG enregistré !");
+            } catch (err) {
+                showToast("Erreur téléchargement : " + err.message, "error");
+            }
+        }
+
+        function openFullscreenHdModal(overrideUrl = null) {
+            const url = overrideUrl || getActiveAssetUrl();
+            if (!url) {
+                showToast("Aucun visuel HD à afficher.", "error");
+                return;
+            }
+            const modal = document.getElementById('fullscreen-hd-modal');
+            const img = document.getElementById('fullscreen-hd-img');
+            img.src = url;
+            modal.classList.remove('hidden');
+            modal.style.display = 'flex';
+            ensureIconsRendered();
+        }
+
+        function closeFullscreenHdModal() {
+            const modal = document.getElementById('fullscreen-hd-modal');
+            modal.classList.add('hidden');
+            modal.style.display = 'none';
+        }
+
+        // =========================================================================
+        // 7. VISIONNEUSE 3D PBR + GÉNÉRATEUR DE SOCLES ARCHITECTURAUX SCULPTÉS
+        // =========================================================================
+        let pbrScene = null, pbrCamera = null, pbrRenderer = null, pbrControls = null;
+        let pbrModelRoot = null;
+        let pbrRawImportedObject = null;
+        let pbrGridHelper = null, pbrShadowPlane = null;
+        let pbrAnimId = null;
+        let brushedMetalTexture = null;
+
+        const PLINTH_TYPE_LABELS = {
+            pedestal_tiled: 'Piédestal Dallé',
+            cracked_stone: 'Pierre Fissurée',
+            cobblestone: 'Galets Rustiques',
+            smooth_pedestal: 'Piédestal Lisse',
+            none: 'Sans socle'
+        };
+
+        function ensurePbrViewerInitialized() {
+            const container = document.getElementById('pbr-canvas-container');
+            if (pbrRenderer || !container || !window.THREE) return;
+
+            pbrScene = new THREE.Scene();
+            pbrScene.background = new THREE.Color(0xe5e7eb);
+
+            pbrCamera = new THREE.PerspectiveCamera(
+                36,
+                Math.max(1, container.clientWidth) / Math.max(1, container.clientHeight),
+                0.5,
+                4000
+            );
+
+            pbrRenderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+            pbrRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            pbrRenderer.setSize(container.clientWidth, container.clientHeight);
+            pbrRenderer.outputEncoding = THREE.sRGBEncoding;
+            pbrRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+            pbrRenderer.toneMappingExposure = 1.08;
+            pbrRenderer.shadowMap.enabled = true;
+            pbrRenderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            container.appendChild(pbrRenderer.domElement);
+
+            if (THREE.PMREMGenerator) {
+                try {
+                    const pmrem = new THREE.PMREMGenerator(pbrRenderer);
+                    const envScene = new THREE.Scene();
+                    envScene.background = new THREE.Color(0xf1f5f9);
+                    const envBox = new THREE.Mesh(
+                        new THREE.BoxGeometry(20, 20, 20),
+                        new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.BackSide })
+                    );
+                    envScene.add(envBox);
+                    const envRT = pmrem.fromScene(envScene, 0.04);
+                    pbrScene.environment = envRT.texture;
+                    pmrem.dispose();
+                } catch (_) {}
+            }
+
+            pbrScene.add(new THREE.HemisphereLight(0xffffff, 0x94a3b8, 0.55));
+
+            const keyLight = new THREE.DirectionalLight(0xfffcf5, 1.15);
+            keyLight.position.set(160, 280, 200);
+            keyLight.castShadow = true;
+            keyLight.shadow.mapSize.width = 1024;
+            keyLight.shadow.mapSize.height = 1024;
+            keyLight.shadow.camera.near = 10;
+            keyLight.shadow.camera.far = 900;
+            const d = 190;
+            keyLight.shadow.camera.left = -d;
+            keyLight.shadow.camera.right = d;
+            keyLight.shadow.camera.top = d;
+            keyLight.shadow.camera.bottom = -d;
+            keyLight.shadow.bias = -0.0005;
+            pbrScene.add(keyLight);
+
+            const fillLight = new THREE.DirectionalLight(0xdbeafe, 0.55);
+            fillLight.position.set(-200, 140, 140);
+            pbrScene.add(fillLight);
+
+            const rimLight = new THREE.DirectionalLight(0xfef3c7, 0.65);
+            rimLight.position.set(0, 190, -230);
+            pbrScene.add(rimLight);
+
+            pbrShadowPlane = new THREE.Mesh(
+                new THREE.PlaneGeometry(600, 600),
+                new THREE.ShadowMaterial({ opacity: 0.16 })
+            );
+            pbrShadowPlane.rotation.x = -Math.PI / 2;
+            pbrShadowPlane.position.y = -0.05;
+            pbrShadowPlane.receiveShadow = true;
+            pbrScene.add(pbrShadowPlane);
+
+            pbrGridHelper = new THREE.GridHelper(300, 30, 0x9ca3af, 0xd1d5db);
+            pbrScene.add(pbrGridHelper);
+
+            if (THREE.OrbitControls) {
+                pbrControls = new THREE.OrbitControls(pbrCamera, pbrRenderer.domElement);
+                pbrControls.enableDamping = true;
+                pbrControls.dampingFactor = 0.07;
+                pbrControls.minDistance = 40;
+                pbrControls.maxDistance = 1100;
+            }
+
+            window.addEventListener('resize', resizePbrCanvas);
+            startPbrRenderLoop();
+            loadSampleSculptedBust(true);
+        }
+
+        function getBrushedMetalTexture() {
+            if (brushedMetalTexture) return brushedMetalTexture;
+            const c = document.createElement('canvas');
+            c.width = 256;
+            c.height = 256;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#c8cdd4';
+            ctx.fillRect(0, 0, 256, 256);
+            for (let y = 0; y < 256; y++) {
+                const v = 175 + Math.floor(Math.random() * 65);
+                ctx.fillStyle = `rgb(${v},${v},${v + 4})`;
+                ctx.fillRect(0, y, 256, 1);
+            }
+            const tex = new THREE.CanvasTexture(c);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(4, 4);
+            brushedMetalTexture = tex;
+            return tex;
+        }
+
+        function createMaterialForPreset(preset, originalMaterial) {
+            const wire = state.viewer3D.wireframe;
+
+            if (preset === 'metal') {
+                const tex = getBrushedMetalTexture();
+                return new THREE.MeshStandardMaterial({
+                    color: 0xd8dde4,
+                    metalness: 0.88,
+                    roughness: 0.28,
+                    bumpMap: tex,
+                    bumpScale: 0.35,
+                    roughnessMap: tex,
+                    wireframe: wire
+                });
+            }
+
+            if (preset === 'glass') {
+                return new THREE.MeshPhysicalMaterial({
+                    color: 0xeef8ff,
+                    metalness: 0.0,
+                    roughness: 0.08,
+                    transmission: 0.85,
+                    ior: 1.52,
+                    thickness: 12.0,
+                    transparent: true,
+                    opacity: 0.92,
+                    wireframe: wire
+                });
+            }
+
+            if (preset === 'original' && originalMaterial) {
+                const cloned = originalMaterial.clone();
+                cloned.wireframe = wire;
+                return cloned;
+            }
+
+            return new THREE.MeshStandardMaterial({
+                color: 0xf4f2ed,
+                roughness: 0.45,
+                metalness: 0.0,
+                wireframe: wire
+            });
+        }
+
+        function setPbrMaterialPreset(preset) {
+            state.viewer3D.materialPreset = preset;
+            ['alabaster', 'metal', 'glass', 'original'].forEach(p => {
+                const btn = document.getElementById(`pbr-btn-${p}`);
+                if (!btn) return;
+                btn.className = (p === preset)
+                    ? 'py-2 px-2 rounded-xl text-[11px] font-bold gold-gradient text-zinc-950 transition text-center'
+                    : 'py-2 px-2 rounded-xl text-[11px] font-semibold bg-studio-800 border border-white/10 text-zinc-300 hover:text-white transition text-center';
+            });
+            applyMaterialsToCurrentModel();
+        }
+
+        function toggleWireframeOverlay() {
+            state.viewer3D.wireframe = !state.viewer3D.wireframe;
+            const btn = document.getElementById('btn-toggle-wireframe');
+            if (btn) {
+                btn.className = state.viewer3D.wireframe
+                    ? 'px-2.5 py-1 rounded-lg gold-gradient text-zinc-950 text-[10px] font-extrabold transition'
+                    : 'px-2.5 py-1 rounded-lg bg-studio-800 border border-white/15 text-[10px] font-bold text-zinc-300 hover:text-white transition';
+            }
+            applyMaterialsToCurrentModel();
+        }
+
+        function toggleStudioBackdrop() {
+            ensurePbrViewerInitialized();
+            state.viewer3D.lightBackdrop = !state.viewer3D.lightBackdrop;
+            const container = document.getElementById('pbr-canvas-container');
+            const btn = document.getElementById('btn-toggle-backdrop');
+
+            if (state.viewer3D.lightBackdrop) {
+                pbrScene.background = new THREE.Color(0xe5e7eb);
+                container.style.backgroundColor = '#e5e7eb';
+                if (btn) {
+                    btn.textContent = 'Fond Gris Clair';
+                    btn.className = 'px-2.5 py-1 rounded-lg bg-zinc-200 text-zinc-900 border border-zinc-300 text-[10px] font-bold transition';
+                }
+                if (pbrGridHelper) {
+                    pbrScene.remove(pbrGridHelper);
+                    pbrGridHelper = new THREE.GridHelper(300, 30, 0x9ca3af, 0xd1d5db);
+                    pbrScene.add(pbrGridHelper);
+                }
+            } else {
+                pbrScene.background = new THREE.Color(0x09090d);
+                container.style.backgroundColor = '#09090d';
+                if (btn) {
+                    btn.textContent = 'Fond Noir & Or';
+                    btn.className = 'px-2.5 py-1 rounded-lg bg-studio-900 text-amber-300 border border-amber-400/40 text-[10px] font-bold transition';
+                }
+                if (pbrGridHelper) {
+                    pbrScene.remove(pbrGridHelper);
+                    pbrGridHelper = new THREE.GridHelper(300, 30, 0xf59e0b, 0x262936);
+                    pbrScene.add(pbrGridHelper);
+                }
+            }
+        }
+
+        function applyMaterialsToCurrentModel() {
+            if (!pbrModelRoot) return;
+            pbrModelRoot.traverse((child) => {
+                if (child.isMesh) {
+                    const prev = child.material;
+                    const next = createMaterialForPreset(state.viewer3D.materialPreset, child.userData.originalMaterial);
+                    child.material = next;
+                    child.castShadow = true;
+                    child.receiveShadow = true;
+                    if (prev && prev !== next && prev !== child.userData.originalMaterial) {
+                        prev.dispose();
+                    }
+                }
+            });
+        }
+
+        // =========================================================================
+        // GÉNÉRATEUR DE SOCLES ARCHITECTURAUX SCULPTÉS EN GÉOMÉTRIE 3D RÉELLE
+        // =========================================================================
+        function selectPlinthType(type) {
+            state.viewer3D.plinthType = type;
+
+            Object.keys(PLINTH_TYPE_LABELS).forEach((key) => {
+                const card = document.getElementById(`plinth-card-${key}`);
+                if (!card) return;
+                const labelEl = card.querySelector('span');
+                if (key === type) {
+                    card.className = 'p-1.5 rounded-xl bg-amber-500/15 border-2 border-amber-400 flex flex-col items-center gap-1 transition';
+                    if (labelEl) labelEl.className = 'text-[9px] font-bold text-amber-200 leading-tight text-center';
+                } else {
+                    card.className = 'p-1.5 rounded-xl bg-studio-800/75 border border-white/10 hover:border-amber-400/40 flex flex-col items-center gap-1 transition';
+                    if (labelEl) labelEl.className = 'text-[9px] font-semibold text-zinc-300 leading-tight text-center';
+                }
+            });
+
+            const activeLabel = document.getElementById('plinth-active-label');
+            if (activeLabel) activeLabel.textContent = PLINTH_TYPE_LABELS[type] || 'Socle';
+
+            const slidersPanel = document.getElementById('plinth-sliders-panel');
+            if (slidersPanel) {
+                slidersPanel.classList.toggle('hidden', type === 'none');
+            }
+
+            updateModelTransformAndPlinth();
+        }
+
+        function onPlinthScaleChange(val) {
+            const s = Math.max(0.6, Math.min(1.6, parseFloat(val) || 1.0));
+            state.viewer3D.plinthScale = s;
+            const lbl = document.getElementById('plinth-scale-label');
+            if (lbl) lbl.textContent = `${s.toFixed(2).replace(/\.00$/, '.0')}×`;
+            updateModelTransformAndPlinth();
+        }
+
+        function resetPlinthScale() {
+            const slider = document.getElementById('plinth-scale-slider');
+            if (slider) slider.value = '1.0';
+            onPlinthScaleChange(1.0);
+        }
+
+        function onPlinthRotationChange(val) {
+            const deg = Math.max(0, Math.min(360, parseInt(val, 10) || 0));
+            state.viewer3D.plinthRotationDeg = deg;
+            const lbl = document.getElementById('plinth-rotation-label');
+            if (lbl) lbl.textContent = `${deg}°`;
+            updateModelTransformAndPlinth();
+        }
+
+        function resetPlinthRotation() {
+            const slider = document.getElementById('plinth-rotation-slider');
+            if (slider) slider.value = '0';
+            onPlinthRotationChange(0);
+        }
+
+        function createCircularStoneSlabGeometry(outerRadius, height, bevel, radialSegments, ringSegments, surfaceReliefFn) {
+            const geom = new THREE.CylinderGeometry(outerRadius, outerRadius, height, radialSegments, 1, false);
+            const pos = geom.attributes.position;
+            const halfH = height * 0.5;
+            const topBevelStart = Math.max(0, outerRadius - bevel);
+
+            for (let i = 0; i < pos.count; i++) {
+                let x = pos.getX(i);
+                let y = pos.getY(i);
+                let z = pos.getZ(i);
+                const r = Math.hypot(x, z);
+
+                if (y > halfH - 1e-4 && r > 1e-5) {
+                    // Chanfrein circulaire sur l'arête supérieure
+                    if (r > topBevelStart) {
+                        const t = Math.min(1, (r - topBevelStart) / Math.max(1e-4, bevel));
+                        y -= bevel * 0.72 * (t * t);
+                    }
+                    if (typeof surfaceReliefFn === 'function') {
+                        y += surfaceReliefFn(x, z, r, outerRadius);
+                    }
+                }
+                pos.setXYZ(i, x, y, z);
+            }
+
+            geom.computeVertexNormals();
+            return geom;
+        }
+
+        function subdivideTopCapGeometry(outerRadius, height, bevel, radialSegs, ringSegs, reliefFn) {
+            // Génère un disque supérieur finement maillé + jupe latérale + fond fermé watertight
+            const positions = [];
+            const halfH = height * 0.5;
+            const topBevelStart = Math.max(0, outerRadius - bevel);
+
+            const evalTopY = (x, z) => {
+                const r = Math.hypot(x, z);
+                let y = halfH;
+                if (r > topBevelStart && bevel > 0) {
+                    const t = Math.min(1, (r - topBevelStart) / bevel);
+                    y -= bevel * 0.72 * (t * t);
+                }
+                if (typeof reliefFn === 'function') {
+                    y += reliefFn(x, z, r, outerRadius);
+                }
+                return y;
+            };
+
+            const pushTri = (ax, ay, az, bx, by, bz, cx, cy, cz) => {
+                positions.push(ax, ay, az, bx, by, bz, cx, cy, cz);
+            };
+
+            // 1. Disque supérieur haute résolution (anneaux concentriques)
+            for (let ri = 0; ri < ringSegs; ri++) {
+                const r0 = (ri / ringSegs) * outerRadius;
+                const r1 = ((ri + 1) / ringSegs) * outerRadius;
+
+                for (let ai = 0; ai < radialSegs; ai++) {
+                    const a0 = (ai / radialSegs) * Math.PI * 2;
+                    const a1 = ((ai + 1) / radialSegs) * Math.PI * 2;
+
+                    const x00 = Math.cos(a0) * r0, z00 = Math.sin(a0) * r0;
+                    const x10 = Math.cos(a1) * r0, z10 = Math.sin(a1) * r0;
+                    const x01 = Math.cos(a0) * r1, z01 = Math.sin(a0) * r1;
+                    const x11 = Math.cos(a1) * r1, z11 = Math.sin(a1) * r1;
+
+                    const y00 = evalTopY(x00, z00);
+                    const y10 = evalTopY(x10, z10);
+                    const y01 = evalTopY(x01, z01);
+                    const y11 = evalTopY(x11, z11);
+
+                    if (ri === 0) {
+                        pushTri(0, evalTopY(0, 0), 0, x11, y11, z11, x01, y01, z01);
+                    } else {
+                        pushTri(x00, y00, z00, x11, y11, z11, x01, y01, z01);
+                        pushTri(x00, y00, z00, x10, y10, z10, x11, y11, z11);
+                    }
+                }
+            }
+
+            // 2. Jupe latérale + fond plat Z=0 (Y = -halfH)
+            for (let ai = 0; ai < radialSegs; ai++) {
+                const a0 = (ai / radialSegs) * Math.PI * 2;
+                const a1 = ((ai + 1) / radialSegs) * Math.PI * 2;
+
+                const x0 = Math.cos(a0) * outerRadius, z0 = Math.sin(a0) * outerRadius;
+                const x1 = Math.cos(a1) * outerRadius, z1 = Math.sin(a1) * outerRadius;
+                const yt0 = evalTopY(x0, z0);
+                const yt1 = evalTopY(x1, z1);
+                const yb = -halfH;
+
+                // Paroi latérale extérieure
+                pushTri(x0, yt0, z0, x1, yt1, z1, x0, yb, z0);
+                pushTri(x1, yt1, z1, x1, yb, z1, x0, yb, z0);
+
+                // Fond inférieur fermé
+                pushTri(0, yb, 0, x0, yb, z0, x1, yb, z1);
+            }
+
+            const geom = new THREE.BufferGeometry();
+            geom.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+            geom.computeVertexNormals();
+            return geom;
+        }
+
+        function buildSculptedPlinthObject(type, baseRadius, scaleFactor, rotationDeg, matPreset) {
+            if (type === 'none') {
+                return { group: null, topSurfaceY: 0 };
+            }
+
+            const R = Math.max(24, baseRadius) * scaleFactor;
+            const group = new THREE.Group();
+            group.name = 'Sculpted_Architectural_Plinth';
+
+            const makeMat = (shadeHex) => {
+                const m = createMaterialForPreset(matPreset, null);
+                if (matPreset === 'alabaster') {
+                    m.color.setHex(shadeHex);
+                }
+                return m;
+            };
+
+            let topSurfaceY = 0;
+
+            if (type === 'pedestal_tiled') {
+                // 1. Piédestal Classique Mouluré & Dallé (comme la 1ère capture)
+                const profileH = Math.max(14, R * 0.34);
+                const lathePoints = [
+                    new THREE.Vector2(0.00, 0.00),
+                    new THREE.Vector2(R * 1.00, 0.00),
+                    new THREE.Vector2(R * 1.00, profileH * 0.14),
+                    new THREE.Vector2(R * 0.96, profileH * 0.24),
+                    new THREE.Vector2(R * 0.88, profileH * 0.34),
+                    new THREE.Vector2(R * 0.85, profileH * 0.44),
+                    new THREE.Vector2(R * 0.90, profileH * 0.54),
+                    new THREE.Vector2(R * 0.84, profileH * 0.62),
+                    new THREE.Vector2(R * 0.84, profileH * 0.88),
+                    new THREE.Vector2(R * 0.88, profileH * 0.94),
+                    new THREE.Vector2(R * 0.88, profileH * 1.00),
+                    new THREE.Vector2(0.00, profileH * 1.00)
+                ];
+                const latheGeom = new THREE.LatheGeometry(lathePoints, 72);
+                latheGeom.computeVertexNormals();
+                const latheMesh = new THREE.Mesh(latheGeom, makeMat(0xe5e3de));
+                latheMesh.userData.originalMaterial = makeMat(0xe5e3de);
+                group.add(latheMesh);
+
+                // Plateau supérieur quadrillé de dalles en relief/rainures réelles
+                const slabR = R * 0.86;
+                const slabH = Math.max(2.6, profileH * 0.14);
+                const tileStep = slabR * 0.44;
+                const grooveHalfW = Math.max(0.55, slabR * 0.022);
+                const grooveDepth = Math.max(0.55, slabH * 0.34);
+
+                const tiledTopGeom = subdivideTopCapGeometry(
+                    slabR,
+                    slabH,
+                    slabR * 0.035,
+                    96,
+                    22,
+                    (x, z, r, maxR) => {
+                        if (r > maxR * 0.94) return 0;
+                        const gx = Math.abs(((x + tileStep * 100.5) % tileStep) - tileStep * 0.5);
+                        const gz = Math.abs(((z + tileStep * 100.5) % tileStep) - tileStep * 0.5);
+                        const distEdge = Math.min(gx, gz);
+                        if (distEdge < grooveHalfW) {
+                            const k = 1 - (distEdge / grooveHalfW);
+                            return -grooveDepth * k;
+                        }
+                        // Légère variation de hauteur par dalle
+                        const ix = Math.floor((x + maxR) / tileStep);
+                        const iz = Math.floor((z + maxR) / tileStep);
+                        const hash = Math.sin(ix * 12.9898 + iz * 78.233) * 43758.5453;
+                        const frac = hash - Math.floor(hash);
+                        return (frac - 0.5) * 0.28;
+                    }
+                );
+
+                const tiledTopMesh = new THREE.Mesh(tiledTopGeom, makeMat(0xeeece7));
+                tiledTopMesh.userData.originalMaterial = makeMat(0xeeece7);
+                tiledTopMesh.position.y = profileH + slabH * 0.5 - 0.15;
+                group.add(tiledTopMesh);
+
+                // Petit disque central de pose
+                const padH = Math.max(2.2, profileH * 0.13);
+                const padR = R * 0.46;
+                const padGeom = createCircularStoneSlabGeometry(padR, padH, padR * 0.06, 64, 4, null);
+                const padMesh = new THREE.Mesh(padGeom, makeMat(0xd5d3ce));
+                padMesh.userData.originalMaterial = makeMat(0xd5d3ce);
+                padMesh.position.y = profileH + slabH - 0.15 + padH * 0.5 - 0.1;
+                group.add(padMesh);
+
+                topSurfaceY = profileH + slabH + padH - 0.25;
+            } else if (type === 'cracked_stone') {
+                // 2. Socle Dalle Pierre Fissurée Antique (comme la 2ème capture)
+                const slabH = Math.max(8.5, R * 0.19);
+                const crackWidth = Math.max(0.85, R * 0.028);
+                const crackDepth = Math.max(0.95, slabH * 0.22);
+
+                const crackAngles = [0.22, 1.08, 1.92, 2.78, 3.65, 4.55, 5.42];
+
+                const stoneGeom = subdivideTopCapGeometry(
+                    R,
+                    slabH,
+                    R * 0.065,
+                    112,
+                    26,
+                    (x, z, r, maxR) => {
+                        if (r < maxR * 0.34) return 0;
+                        const angle = Math.atan2(z, x) + Math.PI;
+                        const normR = r / maxR;
+                        let minDist = 999;
+
+                        for (let c = 0; c < crackAngles.length; c++) {
+                            const baseA = crackAngles[c];
+                            const meanderingA = baseA + Math.sin(normR * 9.5 + c * 2.1) * 0.13 + Math.cos(normR * 18.0 - c) * 0.05;
+                            let dAng = Math.abs(angle - meanderingA);
+                            if (dAng > Math.PI) dAng = Math.PI * 2 - dAng;
+                            const arcDist = dAng * r;
+                            if (arcDist < minDist) minDist = arcDist;
+                        }
+
+                        // Anneau de fracture concentrique partiel
+                        const ringCrackR = maxR * (0.64 + 0.04 * Math.sin(angle * 3.0));
+                        const ringDist = Math.abs(r - ringCrackR);
+                        if (ringDist < minDist) minDist = ringDist;
+
+                        if (minDist < crackWidth) {
+                            const k = 1 - (minDist / crackWidth);
+                            return -crackDepth * (k * k);
+                        }
+
+                        // Légère patine organique de pierre taillée
+                        return (Math.sin(x * 0.18) * Math.cos(z * 0.18)) * 0.22;
+                    }
+                );
+
+                const stoneMesh = new THREE.Mesh(stoneGeom, makeMat(0xe8e4dc));
+                stoneMesh.userData.originalMaterial = makeMat(0xe8e4dc);
+                stoneMesh.position.y = slabH * 0.5;
+                group.add(stoneMesh);
+
+                // Disque central de pose
+                const padH = Math.max(2.4, slabH * 0.28);
+                const padR = R * 0.44;
+                const padGeom = createCircularStoneSlabGeometry(padR, padH, padR * 0.06, 64, 4, null);
+                const padMesh = new THREE.Mesh(padGeom, makeMat(0xd4d1ca));
+                padMesh.userData.originalMaterial = makeMat(0xd4d1ca);
+                padMesh.position.y = slabH + padH * 0.5 - 0.12;
+                group.add(padMesh);
+
+                topSurfaceY = slabH + padH - 0.12;
+            } else if (type === 'cobblestone') {
+                // 3. Socle Galets & Pavés Rustiques
+                const baseH = Math.max(7.5, R * 0.17);
+                const baseGeom = createCircularStoneSlabGeometry(R, baseH, R * 0.045, 72, 6, null);
+                const baseMesh = new THREE.Mesh(baseGeom, makeMat(0xd6d3cd));
+                baseMesh.userData.originalMaterial = makeMat(0xd6d3cd);
+                baseMesh.position.y = baseH * 0.5;
+                group.add(baseMesh);
+
+                // Anneau périphérique surélevé
+                const rimH = Math.max(2.0, baseH * 0.25);
+                const rimPts = [
+                    new THREE.Vector2(R * 0.86, 0),
+                    new THREE.Vector2(R * 0.99, 0),
+                    new THREE.Vector2(R * 0.99, rimH),
+                    new THREE.Vector2(R * 0.86, rimH),
+                    new THREE.Vector2(R * 0.86, 0)
+                ];
+                const rimGeom = new THREE.LatheGeometry(rimPts, 64);
+                rimGeom.computeVertexNormals();
+                const rimMesh = new THREE.Mesh(rimGeom, makeMat(0xe3e0d9));
+                rimMesh.userData.originalMaterial = makeMat(0xe3e0d9);
+                rimMesh.position.y = baseH - 0.1;
+                group.add(rimMesh);
+
+                // Galets 3D en relief répartis en couronnes
+                const pebbleRings = [0.54, 0.72];
+                pebbleRings.forEach((ringRatio, rIdx) => {
+                    const count = rIdx === 0 ? 14 : 20;
+                    const ringR = R * ringRatio;
+                    for (let i = 0; i < count; i++) {
+                        const ang = (i / count) * Math.PI * 2 + rIdx * 0.22;
+                        const px = Math.cos(ang) * ringR;
+                        const pz = Math.sin(ang) * ringR;
+                        const pRadius = R * (0.072 + ((i % 3) * 0.011));
+                        const pGeom = new THREE.SphereGeometry(pRadius, 18, 12);
+                        pGeom.scale(1.15, 0.36, 0.92);
+                        pGeom.computeVertexNormals();
+                        const pMesh = new THREE.Mesh(pGeom, makeMat(i % 2 === 0 ? 0xebe8e1 : 0xdad6ce));
+                        pMesh.userData.originalMaterial = makeMat(i % 2 === 0 ? 0xebe8e1 : 0xdad6ce);
+                        pMesh.position.set(px, baseH + pRadius * 0.14, pz);
+                        pMesh.rotation.y = -ang + 0.35;
+                        group.add(pMesh);
+                    }
+                });
+
+                // Disque central de pose
+                const padH = Math.max(2.4, baseH * 0.32);
+                const padR = R * 0.45;
+                const padGeom = createCircularStoneSlabGeometry(padR, padH, padR * 0.06, 64, 4, null);
+                const padMesh = new THREE.Mesh(padGeom, makeMat(0xd5d2cb));
+                padMesh.userData.originalMaterial = makeMat(0xd5d2cb);
+                padMesh.position.y = baseH + padH * 0.5 - 0.1;
+                group.add(padMesh);
+
+                topSurfaceY = baseH + padH - 0.1;
+            } else if (type === 'smooth_pedestal') {
+                // 4. Socle Piédestal Musée Lisse
+                const profileH = Math.max(11, R * 0.25);
+                const pts = [
+                    new THREE.Vector2(0.00, 0.00),
+                    new THREE.Vector2(R * 1.00, 0.00),
+                    new THREE.Vector2(R * 1.00, profileH * 0.20),
+                    new THREE.Vector2(R * 0.94, profileH * 0.34),
+                    new THREE.Vector2(R * 0.89, profileH * 0.55),
+                    new THREE.Vector2(R * 0.89, profileH * 0.86),
+                    new THREE.Vector2(R * 0.85, profileH * 1.00),
+                    new THREE.Vector2(0.00, profileH * 1.00)
+                ];
+                const latheGeom = new THREE.LatheGeometry(pts, 72);
+                latheGeom.computeVertexNormals();
+                const latheMesh = new THREE.Mesh(latheGeom, makeMat(0xeeece6));
+                latheMesh.userData.originalMaterial = makeMat(0xeeece6);
+                group.add(latheMesh);
+
+                topSurfaceY = profileH;
+            }
+
+            group.rotation.y = THREE.MathUtils.degToRad(rotationDeg || 0);
+            group.traverse((c) => {
+                if (c.isMesh) {
+                    c.castShadow = true;
+                    c.receiveShadow = true;
+                }
+            });
+
+            return { group, topSurfaceY };
+        }
+
+        function loadSampleSculptedBust(silent = false) {
+            ensurePbrViewerInitialized();
+            if (!window.THREE) return;
+            const group = new THREE.Group();
+            const mat = createMaterialForPreset(state.viewer3D.materialPreset, null);
+
+            const baseMesh = new THREE.Mesh(new THREE.CylinderGeometry(36, 38, 6, 64), mat);
+            baseMesh.position.y = 3;
+            group.add(baseMesh);
+
+            const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(16, 26, 16, 48), mat);
+            pedestal.position.y = 14;
+            group.add(pedestal);
+
+            const torsoGeom = new THREE.SphereGeometry(40, 64, 48);
+            torsoGeom.scale(1.18, 0.78, 0.65);
+            const torso = new THREE.Mesh(torsoGeom, mat);
+            torso.position.y = 44;
+            group.add(torso);
+
+            const neck = new THREE.Mesh(new THREE.CylinderGeometry(14, 16, 24, 48), mat);
+            neck.position.y = 78;
+            group.add(neck);
+
+            const headGeom = new THREE.SphereGeometry(26, 64, 64);
+            headGeom.scale(0.88, 1.12, 0.96);
+            const head = new THREE.Mesh(headGeom, mat);
+            head.position.set(0, 110, 2);
+            group.add(head);
+
+            group.traverse((c) => {
+                if (c.isMesh) {
+                    c.geometry.computeVertexNormals();
+                    c.userData.originalMaterial = mat.clone();
+                }
+            });
+
+            attachImported3DObject(group, 'Buste Démo 3D');
+            if (!silent) showToast("Buste de démonstration chargé !");
+        }
+
+        function bindNative3DFileInput() {
+            const input = document.getElementById('inputModel3D');
+            if (!input) return;
+
+            const onFileChange = async (e) => {
+                const file = e.target?.files?.[0];
+                if (!file) return;
+                ensurePbrViewerInitialized();
+
+                try {
+                    const lower = file.name.toLowerCase();
+                    const buffer = await file.arrayBuffer();
+
+                    if (lower.endsWith('.stl')) {
+                        const group = parseStlBufferToGroup(buffer);
+                        attachImported3DObject(group, file.name);
+                        showToast(`Fichier .STL "${file.name}" chargé !`);
+                    } else if (lower.endsWith('.3mf')) {
+                        const group = await parse3mfBufferToGroup(buffer);
+                        attachImported3DObject(group, file.name);
+                        showToast(`Fichier .3MF "${file.name}" chargé !`);
+                    } else if (lower.endsWith('.glb') || lower.endsWith('.gltf')) {
+                        await parseGltfBufferAndAttach(buffer, file.name);
+                        showToast(`Modèle "${file.name}" chargé !`);
+                    } else {
+                        showToast("Format non supporté. Choisissez .STL, .3MF, .GLB ou .GLTF.", "error");
+                    }
+                } catch (err) {
+                    showToast("Erreur lecture 3D : " + err.message, "error");
+                } finally {
+                    try { input.value = ''; } catch (_) {}
+                }
+            };
+
+            input.addEventListener('change', onFileChange);
+            input.addEventListener('input', onFileChange);
+        }
+
+        async function parse3mfBufferToGroup(arrayBuffer) {
+            if (THREE.ThreeMFLoader) {
+                try {
+                    const loader = new THREE.ThreeMFLoader();
+                    const loaded = loader.parse(arrayBuffer);
+                    const root = loaded && (loaded.isObject3D ? loaded : loaded.scene);
+                    if (root) {
+                        let meshCount = 0;
+                        root.traverse((child) => {
+                            if (child.isMesh && child.geometry) {
+                                meshCount++;
+                                if (!child.geometry.attributes.normal) {
+                                    child.geometry.computeVertexNormals();
+                                }
+                                child.userData.originalMaterial = child.material
+                                    ? (Array.isArray(child.material) ? child.material[0].clone() : child.material.clone())
+                                    : null;
+                            }
+                        });
+                        if (meshCount > 0) {
+                            root.rotation.x = -Math.PI / 2;
+                            return root;
+                        }
+                    }
+                } catch (_) {}
+            }
+
+            if (!window.JSZip) {
+                throw new Error("JSZip indisponible pour lire le fichier .3MF.");
+            }
+
+            const zip = await window.JSZip.loadAsync(arrayBuffer);
+            const modelPaths = Object.keys(zip.files)
+                .filter((p) => !zip.files[p].dir && p.toLowerCase().endsWith('.model'))
+                .sort((a, b) => (a.includes('Objects/') ? -1 : 1) - (b.includes('Objects/') ? -1 : 1));
+
+            if (!modelPaths.length) {
+                throw new Error("Aucun fichier .model trouvé dans l'archive .3MF.");
+            }
+
+            const xmlParser = new DOMParser();
+            const parsedDocs = {};
+            const objectMap = {};
+
+            for (const path of modelPaths) {
+                const xmlText = await zip.files[path].async('text');
+                const doc = xmlParser.parseFromString(xmlText, 'application/xml');
+                parsedDocs[path] = doc;
+
+                const objNodes = doc.getElementsByTagNameNS('*', 'object');
+                for (let i = 0; i < objNodes.length; i++) {
+                    const objEl = objNodes[i];
+                    const id = objEl.getAttribute('id');
+                    if (!id) continue;
+
+                    const meshEls = objEl.getElementsByTagNameNS('*', 'mesh');
+                    let geom = null;
+
+                    if (meshEls.length > 0) {
+                        const meshEl = meshEls[0];
+                        const vertexEls = meshEl.getElementsByTagNameNS('*', 'vertex');
+                        const triangleEls = meshEl.getElementsByTagNameNS('*', 'triangle');
+
+                        if (vertexEls.length > 0 && triangleEls.length > 0) {
+                            const verts = new Float32Array(vertexEls.length * 3);
+                            for (let v = 0; v < vertexEls.length; v++) {
+                                verts[v * 3] = parseFloat(vertexEls[v].getAttribute('x')) || 0;
+                                verts[v * 3 + 1] = parseFloat(vertexEls[v].getAttribute('y')) || 0;
+                                verts[v * 3 + 2] = parseFloat(vertexEls[v].getAttribute('z')) || 0;
+                            }
+
+                            const positions = new Float32Array(triangleEls.length * 9);
+                            for (let t = 0; t < triangleEls.length; t++) {
+                                const v1 = parseInt(triangleEls[t].getAttribute('v1'), 10) || 0;
+                                const v2 = parseInt(triangleEls[t].getAttribute('v2'), 10) || 0;
+                                const v3 = parseInt(triangleEls[t].getAttribute('v3'), 10) || 0;
+
+                                positions[t * 9] = verts[v1 * 3];
+                                positions[t * 9 + 1] = verts[v1 * 3 + 1];
+                                positions[t * 9 + 2] = verts[v1 * 3 + 2];
+
+                                positions[t * 9 + 3] = verts[v2 * 3];
+                                positions[t * 9 + 4] = verts[v2 * 3 + 1];
+                                positions[t * 9 + 5] = verts[v2 * 3 + 2];
+
+                                positions[t * 9 + 6] = verts[v3 * 3];
+                                positions[t * 9 + 7] = verts[v3 * 3 + 1];
+                                positions[t * 9 + 8] = verts[v3 * 3 + 2];
+                            }
+
+                            geom = new THREE.BufferGeometry();
+                            geom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                            geom.computeVertexNormals();
+                        }
+                    }
+
+                    const components = [];
+                    const compEls = objEl.getElementsByTagNameNS('*', 'component');
+                    for (let c = 0; c < compEls.length; c++) {
+                        const compEl = compEls[c];
+                        const compObjId = compEl.getAttribute('objectid');
+                        const rawRefPath = compEl.getAttribute('path')
+                            || compEl.getAttributeNS('http://schemas.microsoft.com/3dmanufacturing/production/2015/06', 'path');
+                        const resolvedPath = rawRefPath ? rawRefPath.replace(/^\/+/, '') : path;
+                        const transformStr = compEl.getAttribute('transform') || '';
+                        if (compObjId) {
+                            components.push({ path: resolvedPath, id: compObjId, transformStr });
+                        }
+                    }
+
+                    objectMap[`${path}#${id}`] = { geom, components };
+                }
+            }
+
+            const parse3mfTransform = (str) => {
+                const m = new THREE.Matrix4();
+                if (!str) return m;
+                const vals = str.trim().split(/\s+/).map(Number);
+                if (vals.length === 12 && vals.every((n) => !Number.isNaN(n))) {
+                    m.set(
+                        vals[0], vals[3], vals[6], vals[9],
+                        vals[1], vals[4], vals[7], vals[10],
+                        vals[2], vals[5], vals[8], vals[11],
+                        0, 0, 0, 1
+                    );
+                }
+                return m;
+            };
+
+            const fallbackGroup = new THREE.Group();
+            const defaultMat = createMaterialForPreset('alabaster', null);
+
+            const instantiateObject = (key, parentMatrix, depth = 0) => {
+                if (depth > 12) return;
+                const entry = objectMap[key];
+                if (!entry) return;
+
+                if (entry.geom) {
+                    const gClone = entry.geom.clone();
+                    gClone.applyMatrix4(parentMatrix);
+                    gClone.computeVertexNormals();
+                    const mesh = new THREE.Mesh(gClone, defaultMat.clone());
+                    mesh.userData.originalMaterial = defaultMat.clone();
+                    fallbackGroup.add(mesh);
+                }
+
+                for (const comp of entry.components) {
+                    const compMat = parse3mfTransform(comp.transformStr);
+                    const nextMat = parentMatrix.clone().multiply(compMat);
+                    instantiateObject(`${comp.path}#${comp.id}`, nextMat, depth + 1);
+                }
+            };
+
+            const mainDocPath = modelPaths.find((p) => p.toLowerCase().endsWith('3dmodel.model')) || modelPaths[0];
+            const mainDoc = parsedDocs[mainDocPath];
+            const buildItems = mainDoc ? mainDoc.getElementsByTagNameNS('*', 'item') : [];
+
+            if (buildItems.length > 0) {
+                for (let i = 0; i < buildItems.length; i++) {
+                    const item = buildItems[i];
+                    const objId = item.getAttribute('objectid');
+                    const rawItemPath = item.getAttribute('path')
+                        || item.getAttributeNS('http://schemas.microsoft.com/3dmanufacturing/production/2015/06', 'path');
+                    const targetPath = rawItemPath ? rawItemPath.replace(/^\/+/, '') : mainDocPath;
+                    const itemMatrix = parse3mfTransform(item.getAttribute('transform') || '');
+                    if (objId) {
+                        instantiateObject(`${targetPath}#${objId}`, itemMatrix, 0);
+                    }
+                }
+            }
+
+            if (fallbackGroup.children.length === 0) {
+                Object.keys(objectMap).forEach((k) => {
+                    if (objectMap[k].geom) {
+                        instantiateObject(k, new THREE.Matrix4(), 0);
+                    }
+                });
+            }
+
+            if (fallbackGroup.children.length === 0) {
+                throw new Error("Aucune géométrie maillée valide extraite du fichier .3MF.");
+            }
+
+            fallbackGroup.rotation.x = -Math.PI / 2;
+            return fallbackGroup;
+        }
+
+        function parseGltfBufferAndAttach(arrayBuffer, fileName) {
+            return new Promise((resolve, reject) => {
+                if (!THREE.GLTFLoader) {
+                    reject(new Error("GLTFLoader indisponible."));
+                    return;
+                }
+                const loader = new THREE.GLTFLoader();
+                loader.parse(
+                    arrayBuffer,
+                    '',
+                    (gltf) => {
+                        const root = gltf.scene || (gltf.scenes && gltf.scenes[0]);
+                        if (!root) {
+                            reject(new Error("Scène 3D vide."));
+                            return;
+                        }
+                        root.traverse((child) => {
+                            if (child.isMesh && child.geometry) {
+                                if (!child.geometry.attributes.normal) {
+                                    child.geometry.computeVertexNormals();
+                                }
+                                child.userData.originalMaterial = child.material ? child.material.clone() : null;
+                            }
+                        });
+                        attachImported3DObject(root, fileName);
+                        resolve();
+                    },
+                    (err) => reject(new Error(err?.message || "Erreur parsing GLTF/GLB."))
+                );
+            });
+        }
+
+        function parseStlBufferToGroup(arrayBuffer) {
+            if (!THREE.STLLoader) throw new Error("STLLoader indisponible.");
+            const loader = new THREE.STLLoader();
+            const geom = loader.parse(arrayBuffer);
+            if (!geom) throw new Error("Fichier .STL vide ou corrompu.");
+
+            geom.rotateX(-Math.PI / 2);
+            geom.computeVertexNormals();
+
+            const mat = createMaterialForPreset('alabaster', null);
+            const mesh = new THREE.Mesh(geom, mat);
+            mesh.userData.originalMaterial = mat.clone();
+            const group = new THREE.Group();
+            group.add(mesh);
+            return group;
+        }
+
+        function attachImported3DObject(object3D, labelName) {
+            ensurePbrViewerInitialized();
+
+            if (pbrModelRoot) {
+                pbrScene.remove(pbrModelRoot);
+                pbrModelRoot.traverse((c) => {
+                    if (c.isMesh) {
+                        if (c.geometry) c.geometry.dispose();
+                        if (c.material) c.material.dispose();
+                    }
+                });
+            }
+
+            pbrModelRoot = new THREE.Group();
+            pbrModelRoot.name = 'Figurine_PBR_Root';
+            pbrRawImportedObject = object3D;
+            pbrModelRoot.add(object3D);
+            pbrScene.add(pbrModelRoot);
+
+            state.viewer3D.modelName = labelName || 'Modèle 3D';
+            document.getElementById('loaded-model-badge').textContent = state.viewer3D.modelName;
+
+            applyMaterialsToCurrentModel();
+            updateModelTransformAndPlinth();
+            resetThreeCamera();
+        }
+
+        function onTargetHeightSliderChange(val) {
+            const h = Math.max(50, Math.min(300, parseInt(val, 10) || 150));
+            state.viewer3D.targetHeightMm = h;
+            document.getElementById('target-height-label').textContent = `${h} mm (${(h / 10).toFixed(1)} cm)`;
+            updateModelTransformAndPlinth();
+        }
+
+        function alignModelBaseToZero() {
+            updateModelTransformAndPlinth();
+            showToast("Modèle centré et base alignée sur Z = 0 !");
+        }
+
+        function updateModelTransformAndPlinth() {
+            if (!pbrModelRoot || !pbrRawImportedObject) return;
+
+            // Supprimer l'ancien socle architectural s'il existe
+            const oldPlinth = pbrModelRoot.getObjectByName('Sculpted_Architectural_Plinth');
+            if (oldPlinth) {
+                pbrModelRoot.remove(oldPlinth);
+                oldPlinth.traverse((c) => {
+                    if (c.isMesh) {
+                        if (c.geometry) c.geometry.dispose();
+                        if (c.material) c.material.dispose();
+                    }
+                });
+            }
+
+            // 1. Mettre la figurine à l'échelle cible
+            pbrRawImportedObject.position.set(0, 0, 0);
+            pbrRawImportedObject.scale.set(1, 1, 1);
+            pbrRawImportedObject.updateMatrixWorld(true);
+
+            const rawBox = new THREE.Box3().setFromObject(pbrRawImportedObject);
+            const rawSize = new THREE.Vector3();
+            rawBox.getSize(rawSize);
+
+            const targetFigurineH = state.viewer3D.targetHeightMm || 150;
+            const scale = rawSize.y > 1e-5 ? (targetFigurineH / rawSize.y) : 1;
+            pbrRawImportedObject.scale.setScalar(scale);
+            pbrRawImportedObject.updateMatrixWorld(true);
+
+            const scaledBox = new THREE.Box3().setFromObject(pbrRawImportedObject);
+            const center = new THREE.Vector3();
+            scaledBox.getCenter(center);
+
+            const spanX = scaledBox.max.x - scaledBox.min.x;
+            const spanZ = scaledBox.max.z - scaledBox.min.z;
+            const recommendedBaseRadius = Math.max(26, Math.max(spanX, spanZ) * 0.62);
+
+            // 2. Générer le socle architectural sélectionné en géométrie 3D réelle
+            const { group: plinthGroup, topSurfaceY } = buildSculptedPlinthObject(
+                state.viewer3D.plinthType,
+                recommendedBaseRadius,
+                state.viewer3D.plinthScale,
+                state.viewer3D.plinthRotationDeg,
+                state.viewer3D.materialPreset
+            );
+
+            if (plinthGroup) {
+                pbrModelRoot.add(plinthGroup);
+            }
+
+            // 3. Poser la figurine exactement sur la surface supérieure du socle (ou Y=0 si sans socle)
+            const overlapWeld = plinthGroup ? 0.25 : 0.0;
+            pbrRawImportedObject.position.x -= center.x;
+            pbrRawImportedObject.position.z -= center.z;
+            pbrRawImportedObject.position.y += (topSurfaceY - overlapWeld - scaledBox.min.y);
+            pbrRawImportedObject.updateMatrixWorld(true);
+
+            // 4. Calculer les dimensions totales (Figurine + Socle) et le nombre de triangles
+            let triCount = 0;
+            pbrModelRoot.traverse((child) => {
+                if (child.isMesh && child.geometry) {
+                    const pos = child.geometry.attributes.position;
+                    if (pos) {
+                        triCount += child.geometry.index
+                            ? Math.floor(child.geometry.index.count / 3)
+                            : Math.floor(pos.count / 3);
+                    }
+                }
+            });
+
+            const worldBox = new THREE.Box3().setFromObject(pbrModelRoot);
+            const worldSize = new THREE.Vector3();
+            worldBox.getSize(worldSize);
+
+            document.getElementById('dim-x').textContent = `${worldSize.x.toFixed(1)} mm`;
+            document.getElementById('dim-y').textContent = `${worldSize.z.toFixed(1)} mm`;
+            document.getElementById('dim-z').textContent = `${worldSize.y.toFixed(1)} mm`;
+            document.getElementById('pbr-poly-badge').textContent = `${triCount.toLocaleString('fr-FR')} tris`;
+        }
+
+        function resetThreeCamera() {
+            if (!pbrCamera) return;
+            const h = state.viewer3D.targetHeightMm || 150;
+            const targetY = h * 0.48;
+            pbrCamera.position.set(h * 0.58, targetY + h * 0.28, h * 1.62);
+            if (pbrControls) {
+                pbrControls.target.set(0, targetY, 0);
+                pbrControls.update();
+            } else {
+                pbrCamera.lookAt(0, targetY, 0);
+            }
+        }
+
+        function resizePbrCanvas() {
+            const container = document.getElementById('pbr-canvas-container');
+            if (!pbrRenderer || !pbrCamera || !container || container.clientWidth === 0) return;
+            pbrCamera.aspect = container.clientWidth / container.clientHeight;
+            pbrCamera.updateProjectionMatrix();
+            pbrRenderer.setSize(container.clientWidth, container.clientHeight);
+        }
+
+        function startPbrRenderLoop() {
+            if (pbrAnimId) cancelAnimationFrame(pbrAnimId);
+            const animate = () => {
+                pbrAnimId = requestAnimationFrame(animate);
+                if (pbrControls) pbrControls.update();
+                if (pbrRenderer && pbrScene && pbrCamera) {
+                    pbrRenderer.render(pbrScene, pbrCamera);
+                }
+            };
+            animate();
+        }
+
+        // Fusion propre et sans erreur de tous les maillages visibles (figurine + socle) pour STL & GLB
+        function buildMergedExportGeometryZUp() {
+            const nonIndexedList = [];
+            pbrModelRoot.updateMatrixWorld(true);
+
+            pbrModelRoot.traverse((child) => {
+                if (child.isMesh && child.geometry) {
+                    let g = child.geometry.clone();
+                    if (g.index) {
+                        g = g.toNonIndexed();
+                    }
+                    g.applyMatrix4(child.matrixWorld);
+                    g.rotateX(-Math.PI / 2);
+                    g.computeVertexNormals();
+                    if (g.attributes.position && g.attributes.position.count > 0) {
+                        nonIndexedList.push(g);
+                    }
+                }
+            });
+
+            if (!nonIndexedList.length) {
+                throw new Error("Aucune géométrie 3D à exporter.");
+            }
+
+            let totalVertices = 0;
+            for (const g of nonIndexedList) {
+                totalVertices += g.attributes.position.count;
+            }
+
+            const mergedPositions = new Float32Array(totalVertices * 3);
+            const mergedNormals = new Float32Array(totalVertices * 3);
+            let offset = 0;
+
+            for (const g of nonIndexedList) {
+                const posArr = g.attributes.position.array;
+                const normArr = g.attributes.normal.array;
+                mergedPositions.set(posArr, offset * 3);
+                mergedNormals.set(normArr, offset * 3);
+                offset += g.attributes.position.count;
+                g.dispose();
+            }
+
+            const mergedGeom = new THREE.BufferGeometry();
+            mergedGeom.setAttribute('position', new THREE.BufferAttribute(mergedPositions, 3));
+            mergedGeom.setAttribute('normal', new THREE.BufferAttribute(mergedNormals, 3));
+
+            mergedGeom.computeBoundingBox();
+            const minZ = mergedGeom.boundingBox ? mergedGeom.boundingBox.min.z : 0;
+            if (isFinite(minZ) && Math.abs(minZ) > 1e-6) {
+                mergedGeom.translate(0, 0, -minZ);
+            }
+
+            return mergedGeom;
+        }
+
+        function exportBinaryStl() {
+            if (!pbrModelRoot || !THREE.STLExporter) {
+                showToast("Export .STL indisponible.", "error");
+                return;
+            }
+            try {
+                const mergedGeom = buildMergedExportGeometryZUp();
+                const exportMesh = new THREE.Mesh(mergedGeom, new THREE.MeshStandardMaterial());
+
+                const exporter = new THREE.STLExporter();
+                const stlResult = exporter.parse(exportMesh, { binary: true });
+                const blob = (stlResult instanceof DataView)
+                    ? new Blob([stlResult.buffer], { type: 'application/octet-stream' })
+                    : new Blob([stlResult], { type: 'application/octet-stream' });
+
+                const plinthSlug = state.viewer3D.plinthType === 'none' ? 'sans_socle' : state.viewer3D.plinthType;
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `figurine_1_7_${plinthSlug}.stl`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+                mergedGeom.dispose();
+                exportMesh.material.dispose();
+                showToast(`Fichier figurine_1_7_${plinthSlug}.stl exporté (Base Z=0) !`);
+            } catch (err) {
+                showToast("Erreur export .STL : " + err.message, "error");
+            }
+        }
+
+        function exportBinaryGlb() {
+            if (!pbrModelRoot || !THREE.GLTFExporter) {
+                showToast("Export .GLB indisponible.", "error");
+                return;
+            }
+            try {
+                const exportGroup = new THREE.Group();
+                exportGroup.name = 'Figurine_1_7_With_Base';
+                pbrModelRoot.updateMatrixWorld(true);
+
+                pbrModelRoot.traverse((child) => {
+                    if (child.isMesh && child.geometry) {
+                        const gClone = child.geometry.clone();
+                        gClone.applyMatrix4(child.matrixWorld);
+                        if (!gClone.attributes.normal) gClone.computeVertexNormals();
+                        const matClone = new THREE.MeshStandardMaterial({
+                            color: child.material && child.material.color ? child.material.color.clone() : new THREE.Color(0xf4f2ed),
+                            roughness: child.material && typeof child.material.roughness === 'number' ? child.material.roughness : 0.45,
+                            metalness: child.material && typeof child.material.metalness === 'number' ? child.material.metalness : 0.0
+                        });
+                        exportGroup.add(new THREE.Mesh(gClone, matClone));
+                    }
+                });
+
+                const box = new THREE.Box3().setFromObject(exportGroup);
+                if (isFinite(box.min.y) && Math.abs(box.min.y) > 1e-6) {
+                    exportGroup.position.y -= box.min.y;
+                    exportGroup.updateMatrixWorld(true);
+                }
+
+                const plinthSlug = state.viewer3D.plinthType === 'none' ? 'sans_socle' : state.viewer3D.plinthType;
+                const exporter = new THREE.GLTFExporter();
+                exporter.parse(
+                    exportGroup,
+                    (result) => {
+                        const isBinary = result instanceof ArrayBuffer;
+                        const blob = isBinary
+                            ? new Blob([result], { type: 'model/gltf-binary' })
+                            : new Blob([JSON.stringify(result, null, 2)], { type: 'model/gltf+json' });
+
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = isBinary ? `figurine_1_7_${plinthSlug}.glb` : `figurine_1_7_${plinthSlug}.gltf`;
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+                        exportGroup.traverse((c) => {
+                            if (c.isMesh) {
+                                c.geometry.dispose();
+                                c.material.dispose();
+                            }
+                        });
+                        showToast(`Modèle figurine_1_7_${plinthSlug}.glb exporté !`);
+                    },
+                    { binary: true }
+                );
+            } catch (err) {
+                showToast("Erreur export .GLB : " + err.message, "error");
+            }
+        }
+
+        // =========================================================================
+        // 8. COLLECTION LOCALE (LOCALSTORAGE)
+        // =========================================================================
+        function saveCurrentResultToCollection() {
+            const activeUrl = getActiveAssetUrl();
+            if (!activeUrl) {
+                showToast("Aucun rendu à sauvegarder.", "error");
+                return;
+            }
+
+            const fLabel = getFramingLabel();
+            const badgeMap = {
+                pixar_stl: `${fLabel} • Fond Blanc`,
+                turnaround: `Turnaround 4 Vues • ${fLabel}`,
+                pixar_frame: `Groupe & Cadre • ${fLabel}`,
+                figurine: `Studio 1/7 • ${fLabel}`
+            };
+
+            const item = {
+                id: Date.now(),
+                resultUrl: activeUrl,
+                activeAsset: state.activeAsset,
+                framingMode: state.framingMode,
+                assets: { ...state.assets },
+                sourceUrl: state.sourceDataUrl,
+                badge: badgeMap[state.activeAsset] || 'Figurine 3D',
+                date: new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+            };
+
+            state.history.unshift(item);
+            if (state.history.length > 10) state.history.pop();
+            persistHistory();
+            updateCollectionBadge();
+            showToast("Sauvegardé dans votre Collection !");
+        }
+
+        function persistHistory() {
+            try {
+                localStorage.setItem('figurine_studio_history_v57', JSON.stringify(state.history));
+            } catch (_) {
+                showToast("Mémoire locale pleine : supprimez d'anciens éléments.", "error");
+            }
+        }
+
+        function loadHistoryFromStorage() {
+            try {
+                const raw = localStorage.getItem('figurine_studio_history_v57')
+                    || localStorage.getItem('figurine_studio_history_v56')
+                    || localStorage.getItem('figurine_studio_history_v54')
+                    || '';
+                if (raw) state.history = JSON.parse(raw);
+            } catch (_) {
+                state.history = [];
+            }
+            updateCollectionBadge();
+        }
+
+        function updateCollectionBadge() {
+            const badge = document.getElementById('collection-count-badge');
+            if (!badge) return;
+            if (state.history.length > 0) {
+                badge.textContent = state.history.length;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function renderGallery() {
+            const grid = document.getElementById('gallery-grid');
+            const empty = document.getElementById('gallery-empty');
+            if (!state.history.length) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+            grid.innerHTML = state.history.map((item, idx) => `
+                <div class="relative rounded-2xl bg-studio-900 border border-amber-500/20 overflow-hidden aspect-[3/4] shadow-lg group">
+                    <img onclick="openHistoryItem(${idx})" src="${item.resultUrl}" alt="Figurine" class="cursor-pointer w-full h-full object-cover">
+                    <div class="absolute top-2 right-2 flex items-center gap-1">
+                        <button type="button" onclick="shareHistoryItem(${idx}, event)" class="p-1.5 rounded-full bg-black/80 hover:bg-amber-500 text-amber-300 hover:text-zinc-950 border border-amber-400/35 transition" title="Enregistrer / Partager">
+                            <i data-lucide="share" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button type="button" onclick="deleteHistoryItem(${idx}, event)" class="p-1.5 rounded-full bg-black/80 hover:bg-red-600 text-zinc-200 hover:text-white border border-white/15 transition" title="Supprimer">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                    <div onclick="openHistoryItem(${idx})" class="cursor-pointer absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/95 via-black/60 to-transparent">
+                        <span class="text-[10px] font-bold text-amber-300 block">${item.badge}</span>
+                        <span class="text-[10px] text-zinc-400">${item.date}</span>
+                    </div>
+                </div>
+            `).join('');
+            ensureIconsRendered();
+        }
+
+        function shareHistoryItem(index, event) {
+            if (event) event.stopPropagation();
+            const item = state.history[index];
+            if (!item || !item.resultUrl) return;
+            shareOrSaveToIosPhotosAndIcloud(item.resultUrl);
+        }
+
+        function deleteHistoryItem(index, event) {
+            if (event) event.stopPropagation();
+            state.history.splice(index, 1);
+            persistHistory();
+            updateCollectionBadge();
+            renderGallery();
+            showToast("Élément supprimé de la Collection.");
+        }
+
+        function openHistoryItem(index) {
+            const item = state.history[index];
+            if (!item) return;
+            state.assets = item.assets ? { ...item.assets } : {
+                pixar_stl: item.resultUrl,
+                turnaround: null,
+                pixar_frame: null,
+                figurine: null
+            };
+            state.sourceDataUrl = item.sourceUrl;
+            if (item.framingMode) state.framingMode = item.framingMode;
+            updateFramingAndModeLabels();
+
+            const targetAsset = item.activeAsset || 'pixar_stl';
+            if (!state.assets[targetAsset]) state.assets[targetAsset] = item.resultUrl;
+
+            hideGenerationError();
+            document.getElementById('result-inspection-card').classList.remove('hidden');
+            switchActiveAsset(targetAsset);
+            switchTab('studio');
+            showToast("Figurine rechargée !");
+        }
+
+        function clearHistory() {
+            state.history = [];
+            ['figurine_studio_history_v57', 'figurine_studio_history_v56', 'figurine_studio_history_v54'].forEach(k => localStorage.removeItem(k));
+            updateCollectionBadge();
+            renderGallery();
+            showToast("Collection effacée.");
+        }
+    </script>
+</body>
+</html>
